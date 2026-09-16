@@ -60,10 +60,14 @@ Só se o MVP estiver estável e houver margem de tempo:
 
 ## Stack prevista (implementação — não colocar nos objetivos)
 
-- Backend: Python, FastAPI, PostgreSQL  
+- Backend: **Java, Spring Boot, Spring Data JPA, PostgreSQL**  
 - Frontend: React / TypeScript / Vite (responsivo)  
+- Importação SINAPI: Apache POI (ou equivalente) para planilhas  
+- Testes: JUnit / Spring Boot Test (backend); Vitest (frontend)  
 - Docker para demonstração  
 - Licença MIT  
+
+**Justificativa da stack:** o currículo de ADS na UTFPR não inclui Python; Java/Spring alinha-se à formação do curso e à defesa do TCC.  
 
 ## Critério de sucesso (avaliação)
 

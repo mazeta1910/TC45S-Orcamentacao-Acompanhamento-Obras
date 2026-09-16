@@ -88,7 +88,7 @@ Desenvolver e avaliar uma versão mínima viável de sistema web de **código ab
 
 O objeto do trabalho é um **sistema web de código aberto** para orçamentação e acompanhamento de obras de pequeno e médio porte, conforme detalhado no escopo (seção 5). O núcleo une quantitativos, orçamento (**SINAPI/PR** e cotações de terceiros), plano de etapas com datas previstas, apontamento no canteiro e portal ao cliente.
 
-A forma de resolução combina **desenvolvimento iterativo**, **experimento técnico precoce da SINAPI/PR** (validação de formato e importação antes da implementação), modelagem de domínio (separação quantitativo/orçamento; um item de quantitativo para várias linhas) e arquitetura web em camadas (React, FastAPI, PostgreSQL). A integração com software de projeto ocorre por arquivos exportados (Eberick ou planilha). O escopo regional limita-se ao **Paraná**, alinhado ao contexto da UTFPR e reduzindo a complexidade da importação. O código será publicado sob licença MIT, sem redistribuir a planilha SINAPI completa.
+A forma de resolução combina **desenvolvimento iterativo**, **experimento técnico precoce da SINAPI/PR** (validação de formato e importação antes da implementação), modelagem de domínio (separação quantitativo/orçamento; um item de quantitativo para várias linhas) e arquitetura web em camadas (**React, Spring Boot, PostgreSQL**). A integração com software de projeto ocorre por arquivos exportados (Eberick ou planilha). O escopo regional limita-se ao **Paraná**, alinhado ao contexto da UTFPR e reduzindo a complexidade da importação. O backend em **Java** alinha-se à formação do curso de ADS (sem disciplina de Python). O código será publicado sob licença MIT, sem redistribuir a planilha SINAPI completa.
 
 Justifica-se pela **fragmentação informacional** entre planilhas, mensagens informais e sistemas empresariais de custo elevado. Plataformas como o Sienge cobrem gestão ampla, porém com barreiras de adesão a obras pequenas e a um artefato acadêmico aberto; ferramentas como o OrçaFascio concentram-se na precificação e, em geral, não integram canteiro e portal ao cliente no mesmo produto. A lacuna não é a falta de software de orçamento, e sim a de um **artefato integrado, didático e de código aberto**. O trabalho dá continuidade ao TFG (SANTOS, 2022) e aplica conhecimentos do curso de Análise e Desenvolvimento de Sistemas. O apontamento pensado para celular inclui o mestre de obras (inclusão digital), sem deslocar o foco para folha de pagamento.
 
@@ -102,17 +102,20 @@ A **avaliação** combina estudo de caso com **obra fictícia** modelada no Eber
 
 | Ferramenta / Tecnologia | Versão (prevista) | Finalidade |
 | --- | --- | --- |
-| Python | 3.12+ | Linguagem do servidor e scripts de importação |
-| FastAPI / Pydantic | estável | Interface de programação e validação de dados |
+| Java | 21 LTS (ou 17+) | Linguagem do servidor |
+| Spring Boot | 3.x | Framework da API REST e injeção de dependências |
+| Spring Data JPA / Hibernate | estável | Persistência e acesso ao PostgreSQL |
+| Spring Security | estável | Autenticação e autorização por perfil |
+| Apache POI (ou equivalente) | estável | Leitura/importação da planilha SINAPI |
 | PostgreSQL | 16+ | Banco de dados |
-| SQLAlchemy / Alembic | estável | Acesso ao banco e evolução do esquema |
+| Maven ou Gradle | estável | Build e dependências do backend |
 | React / TypeScript / Vite | 18+ / 5+ / 5+ | Interface web adaptável a celular e computador |
 | Node.js | 20 LTS+ | Ferramentas de montagem da interface |
 | Git / GitHub | — | Controle de versões; repositório público (MIT) |
 | Cursor IDE + IAG | atual | Ambiente de desenvolvimento e apoio à concepção/redação (revisado pelo autor) |
 | Draw.io | web/desktop | Diagramas de requisitos, dados e arquitetura |
 | Figma (ou equivalente) | web | Esboço de telas |
-| pytest / Vitest | estável | Testes automatizados |
+| JUnit / Spring Boot Test / Vitest | estável | Testes automatizados (backend e frontend) |
 | Docker | estável | Implantação do estudo de caso e demonstração na defesa |
 | AltoQi Eberick | licença do autor | Modelagem estrutural e quantitativos da obra fictícia (estudo de caso) |
 | Planilha SINAPI/PR (Caixa/IBGE) | Paraná; mês fixo | Base oficial de custos do PR (importação local; sem redistribuição no Git) |

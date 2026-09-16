@@ -21,7 +21,7 @@ Desenvolver e avaliar uma versão mínima viável de sistema web de código aber
 ## O que não entra como objetivo específico
 
 - Compras, estoque, horas, e-mail, offline, outras UFs da SINAPI (extensões opcionais — ver `ESCOPO-MVP.md`)  
-- Nomes de ferramentas (Eberick, React, FastAPI, etc.) — esses ficam em materiais/metodologia  
+- Nomes de ferramentas (Eberick, React, Spring Boot, etc.) — esses ficam em materiais/metodologia  
 - Lista longa de features soltas — o detalhamento funcional fica no capítulo de escopo / requisitos  
 
 ## Mapa rápido: etapa → capacidade do sistema

@@ -46,20 +46,23 @@ def add_rows(table, n):
 def fill_materials(table):
     rows = [
         ("Ferramenta / Tecnologia", "Versão", "Finalidade"),
-        ("Python", "3.12+", "Linguagem do backend e scripts de importação"),
-        ("FastAPI / Pydantic", "estável", "API REST e validação de dados"),
+        ("Java", "21 LTS (ou 17+)", "Linguagem do backend"),
+        ("Spring Boot", "3.x", "API REST e injeção de dependências"),
+        ("Spring Data JPA / Hibernate", "estável", "Persistência PostgreSQL"),
+        ("Spring Security", "estável", "Autenticação e autorização"),
+        ("Apache POI (ou equivalente)", "estável", "Importação da planilha SINAPI"),
         ("PostgreSQL", "16+", "Banco de dados relacional"),
-        ("SQLAlchemy / Alembic", "estável", "ORM e migrações"),
+        ("Maven ou Gradle", "estável", "Build do backend"),
         ("React / TypeScript / Vite", "18+ / 5+ / 5+", "Interface web (SPA) responsiva"),
         ("Node.js", "20 LTS+", "Runtime de build do frontend"),
         ("Git / GitHub", "—", "Versionamento e repositório público (MIT)"),
         ("Cursor IDE + IAG", "atual", "Ambiente de desenvolvimento e apoio à concepção/redação (revisado pelo autor)"),
         ("Draw.io", "web/desktop", "Modelagem UML, ER e arquitetura"),
         ("Figma (ou equivalente)", "web", "Prototipação de telas"),
-        ("pytest / Vitest", "estável", "Testes automatizados"),
+        ("JUnit / Spring Boot Test / Vitest", "estável", "Testes automatizados"),
         ("Docker (opcional)", "estável", "Containerização para demonstração"),
         ("AltoQi Eberick", "licença do autor", "Exportação de quantitativos no estudo de caso"),
-        ("Planilha SINAPI (Caixa/IBGE)", "mês/UF fixos", "Base oficial de custos (importação local)"),
+        ("Planilha SINAPI/PR (Caixa/IBGE)", "Paraná; mês fixo", "Base oficial de custos (importação local)"),
     ]
     # garantir linhas
     while len(table.rows) < len(rows):
@@ -228,7 +231,7 @@ def main():
         (
             "A forma de resolução combina método iterativo e incremental (com spike técnico precoce da "
             "SINAPI), modelagem de domínio (separação quantitativo/orçamento, cardinalidade 1:N, agrupamento "
-            "duplo pavimento×etapa) e arquitetura web em camadas (React, FastAPI, PostgreSQL). A integração "
+            "duplo pavimento×etapa) e arquitetura web em camadas (React, Spring Boot, PostgreSQL). A integração "
             "com ferramentas de projeto ocorre por arquivos intermediários. O repositório será MIT, sem "
             "redistribuir a planilha SINAPI completa."
         ),

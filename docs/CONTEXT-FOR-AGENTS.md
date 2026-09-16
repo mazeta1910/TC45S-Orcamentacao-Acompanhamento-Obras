@@ -39,7 +39,8 @@
 7. **Indicadores no MVP:** prazo (planejado × realizado / IDP-SPI). **Custo realizado** só com extensão (compras) ou lançamento manual.  
 8. **Código aberto MIT**; planilha SINAPI **não** vai no Git.  
 9. **Avaliação:** obra fictícia no Eberick + usabilidade (6–10 pessoas) + testes automatizados; LGPD.  
-10. Extensões (compras, horas, offline, e-mail, outras UFs) são **opcionais** e **não** devem constar como objetivos obrigatórios.
+10. Extensões (compras, horas, offline, e-mail, outras UFs) são **opcionais** e **não** devem constar como objetivos obrigatórios.  
+11. **Backend em Java/Spring Boot** (não Python/FastAPI), alinhado ao currículo ADS sem Python.
 
 ## 4. O que a banca pediu para o TCC I (não para reabrir a proposta)
 
@@ -59,8 +60,12 @@ Ver detalhes em [`FEEDBACK-PROPOSTA.md`](FEEDBACK-PROPOSTA.md) e a proposta de r
 ## 6. Stack e implementação
 
 - Ainda **sem** `backend/` e `frontend/` implementados neste repo (estrutura prevista no README).  
-- Stack alvo: FastAPI + React/Vite + PostgreSQL + Docker.  
-- IAG (Cursor) foi usada na concepção/redação da proposta, com revisão do autor (Portaria CNPq nº 2.664/2026).
+- Stack alvo: **Java / Spring Boot** + React/Vite + PostgreSQL + Docker.  
+- **Decisão (set/2026):** backend em Java (não Python/FastAPI), porque o curso de ADS na UTFPR **não tem disciplina de Python** — reduz risco na defesa e alinha materiais/metodologia à formação do acadêmico.  
+- Importação da planilha SINAPI: Apache POI (ou equivalente) no backend Java.  
+- IAG (Cursor) foi usada na concepção/redação da proposta, com revisão do autor (Portaria CNPq nº 2.664/2026).  
+
+> A proposta PDF enviada ainda pode citar FastAPI em algum trecho histórico; no TCC I / Overleaf e neste repo, a stack oficial é **Java/Spring Boot**.
 
 ## 7. Regras para o próximo agente
 
@@ -69,4 +74,5 @@ Ver detalhes em [`FEEDBACK-PROPOSTA.md`](FEEDBACK-PROPOSTA.md) e a proposta de r
 3. Não expandir o MVP (compras, RH, multi-UF, PWA offline) sem pedido explícito do autor.  
 4. Não inventar referências bibliográficas; citar só fontes autorizadas pelo autor.  
 5. Responder e documentar em **português**.  
-6. Não criar commits a menos que o autor peça.
+6. Não criar commits a menos que o autor peça.  
+7. Manter a stack oficial **Java/Spring Boot** + React + PostgreSQL (não reintroduzir FastAPI/Python sem pedido explícito).

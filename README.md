@@ -28,10 +28,12 @@ Continuidade do TFG de Engenharia Civil do autor (SANTOS, 2022): da diagnóstico
 
 ## Stack prevista
 
-- Backend: Python / FastAPI / PostgreSQL  
+- Backend: **Java / Spring Boot** / PostgreSQL (JPA)  
 - Frontend: React (Vite / TypeScript), interface responsiva  
 - Implantação de demonstração: Docker  
-- Código: MIT (sem redistribuir a planilha SINAPI completa no Git)
+- Código: MIT (sem redistribuir a planilha SINAPI completa no Git)  
+
+> **Por que Java:** o curso de ADS na UTFPR não possui disciplina de Python; a stack alinha-se à formação do acadêmico e facilita a defesa.
 
 ## Documentação para agentes e continuidade
 
@@ -59,7 +61,7 @@ TC45S-orcamentacao-acompanhamento-obras/
 │   ├── PROPOSTA-ORIENTACAO.md   # rascunho de trabalho (não substitui o PDF enviado)
 │   ├── sources/                 # PDFs oficiais (proposta + Overleaf)
 │   └── _extract/                # texto extraído dos PDFs (consulta rápida)
-├── backend/                     # (a criar) API FastAPI
+├── backend/                     # (a criar) API Spring Boot
 └── frontend/                    # (a criar) React (Vite)
 ```
 

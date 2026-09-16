@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Proposta de TCC — TC45S | Matheus Cardoso Pereira Santos</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.45; color: #111; max-width: 210mm; margin: 0 auto; padding: 18mm; }
+    h1, h2, h3 { font-family: Calibri, Arial, sans-serif; page-break-after: avoid; }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header p { margin: 2px 0; font-size: 11.5pt; }
+    .instituicao { font-size: 12.5pt; font-weight: bold; }
+    h1 { font-size: 15pt; line-height: 1.3; }
+    h2 { font-size: 13pt; border-bottom: 1px solid #333; margin-top: 18px; }
+    h3 { font-size: 12pt; margin-top: 12px; }
+    p, li { text-align: justify; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11pt; }
+    th, td { border: 1px solid #444; padding: 6px 8px; vertical-align: top; }
+    th { background: #eee; }
+    .meta td, .meta th { border: none; padding: 2px 8px 2px 0; }
+    .iag-nota { font-size: 11pt; margin: 12px 0; padding: 8px; background: #f9f9f9; border-left: 3px solid #666; }
+    pre { font-family: Consolas, monospace; font-size: 10pt; background: #f4f4f4; padding: 8px; }
+    .print-hint { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; background: #f4f4f4; border: 1px solid #ccc; padding: 8px 12px; margin-bottom: 16px; }
+    @media print { .print-hint { display: none; } body { padding: 0; } a { color: #000; text-decoration: none; } }
+  </style>
+</head>
+<body>
+  <p class="print-hint"><strong>Gerar PDF:</strong> Ctrl+P → Destino: “Salvar como PDF” ou “Microsoft Print to PDF” → Retrato → Salvar.</p>
+
+  <header class="header">
+    <p class="instituicao">UNIVERSIDADE TECNOLÓGICA FEDERAL DO PARANÁ</p>
+    <p>Câmpus Pato Branco — Análise e Desenvolvimento de Sistemas</p>
+    <p>Disciplina TC45S — Trabalho de Conclusão de Curso</p>
+  </header>
+
+  <h1>Sistema web de orçamentação e acompanhamento de obras na construção civil com base SINAPI e integração de quantitativos de projeto</h1>
+  <p><em>Proposta de Trabalho de Conclusão de Curso</em></p>
+
+  <table class="meta">
+    <tr><td><strong>Acadêmico:</strong></td><td>Matheus Cardoso Pereira Santos</td></tr>
+    <tr><td><strong>Disciplina:</strong></td><td>TC45S</td></tr>
+    <tr><td><strong>Repositório:</strong></td><td>github.com/mazeta1910/TC45S-orcamentacao-acompanhamento-obras</td></tr>
+    <tr><td><strong>Data:</strong></td><td>agosto de 2026</td></tr>
+  </table>
+
+  <p class="iag-nota"><strong>Declaração de uso de IAG:</strong> na elaboração desta proposta, o autor utilizou assistente de IAG (Cursor), nas fases de concepção e redação preliminar. O conteúdo foi revisado e assumido integralmente pelo autor. Portaria CNPq nº 2.664/2026, art. 9º.</p>
+
+  <h2>1. Introdução</h2>
+  <p>Nas últimas décadas, intensificou-se a tese de que o trabalho humano estaria em retração diante do capitalismo maquínico e digital (ANTUNES, 2020). Pode-se afirmar que a sociedade vive o contexto da Quarta Revolução Industrial, caracterizada pela digitalização e pelo uso de sistemas de informação (HALLWARD-DRIEMEIER; NAYYAR, 2018).</p>
+  <p>A problemática parte da constatação de que a construção civil permanece entre os setores mais atrasados em digitalização (McKinsey Global Institute, 2016). No Brasil, o engenheiro tem baixo controle em tempo quase real; o cliente convive com opacidade; softwares proprietários têm custo elevado.</p>
+  <p>No TFG de Engenharia Civil (SANTOS, 2022), o autor diagnosticou a subestimação dos sistemas de informação pela construção civil. Este TCC materializa uma resposta em software.</p>
+  <p><strong>Objetivo geral:</strong> desenvolver e avaliar um sistema web livre de orçamentação e acompanhamento de obras, com base SINAPI, quantitativos de projeto, operação de canteiro e portal ao cliente.</p>
+
+  <h2>2. Objetivos específicos</h2>
+  <ol>
+    <li>Importar base SINAPI (com unidades de medida) e montar orçamento.</li>
+    <li>Quantitativos por obra, pavimento e item (Eberick/CSV/manual).</li>
+    <li>Linhas de cotação de terceiros (esquadrias etc.), além da SINAPI.</li>
+    <li>Vincular quantitativos ao orçamento e ao acompanhamento.</li>
+    <li>Apontamento de avanço no canteiro (interface responsiva).</li>
+    <li>Compras, estoque, portal do cliente, jornada e métricas.</li>
+  </ol>
+
+  <h2>3. Modelo de quantitativo e orçamento</h2>
+  <table>
+    <tr><th>Camada</th><th>Função</th><th>Exemplo</th></tr>
+    <tr><td>Quantitativo</td><td>Quanto a obra possui</td><td>142 m² paredes — térreo</td></tr>
+    <tr><td>Orçamento</td><td>Como precifica</td><td>SINAPI × 142 m² ou cotação × 18 un</td></tr>
+  </table>
+  <pre>Obra → Pavimento → Item → Unidade → Quantidade</pre>
+  <p>Tipos de linha: <strong>SINAPI</strong>, <strong>cotação de terceiros</strong>, composição própria (opcional).</p>
+
+  <h2>4. Escopo, tecnologia e cronograma</h2>
+  <p><strong>Stack:</strong> Spring Boot (Java), PostgreSQL, React (MIT). <strong>Fora do escopo:</strong> app nativo, BIM nativo, eSocial/SPED.</p>
+  <p><strong>Cronograma:</strong> ~12 meses (requisitos → SINAPI/orçamento → canteiro/compras → RH → portal → monografia).</p>
+
+  <h2>5. Uso de IAG (Portaria CNPq 2.664/2026)</h2>
+  <p>Ferramenta: Cursor IDE. Fases: concepção, redação de rascunhos. O software do TCC não prevê IAG para o usuário final. O autor assume responsabilidade integral pelo conteúdo.</p>
+
+  <h2>6. Considerações finais</h2>
+  <p>Solicita-se orientação do Trabalho de Conclusão de Curso nestes termos.</p>
+
+  <p class="print-hint" style="margin-top:24px"><em>Para PDF completo com todas as seções: use o arquivo <strong>PROPOSTA-ORIENTACAO.md</strong> no Cursor com extensão “Markdown PDF”, ou copie o conteúdo para o Word e exporte como PDF.</em></p>
+</body>
+</html>
