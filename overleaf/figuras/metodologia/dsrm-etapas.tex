@@ -1,0 +1,84 @@
+\begin{tikzpicture}[
+    font=\footnotesize,
+    every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    etapa/.style={
+        rectangle, draw, thick, fill=gray!10,
+        text width=5.6cm, align=center,
+        minimum height=1.5cm, inner sep=4pt
+    },
+    inicio/.style={
+        rectangle, draw, rounded corners=9pt, fill=gray!5,
+        text width=2.6cm, align=center,
+        minimum height=0.9cm, inner sep=3pt
+    },
+    fluxo/.style={draw, thick, -latex},
+    conhecimento/.style={
+        anchor=west, xshift=0.1cm, font=\scriptsize\bfseries,
+        text width=2.7cm, align=left
+    },
+    abaixo/.style={anchor=north, yshift=-1.1cm}
+]
+    \coordinate (bus) at (0.3,0);
+    \coordinate (ix) at (2.4,0);
+    \coordinate (rbus) at (10.9,0);
+
+    % Etapas
+    \node[etapa] (b1) at (7.2,0)
+        {{\small\bfseries 1. Identificar o problema e sua motivação}\\[2pt]
+         Definir o problema e demonstrar a sua importância};
+    \node[etapa, abaixo] (b2) at (b1.south)
+        {{\small\bfseries 2. Definir os objetivos da solução}\\[2pt]
+         O que um artefato melhor deveria ser capaz de fazer};
+    \node[etapa, abaixo] (b3) at (b2.south)
+        {{\small\bfseries 3. Design e desenvolvimento}\\[2pt]
+         Artefato};
+    \node[etapa, abaixo] (b4) at (b3.south)
+        {{\small\bfseries 4. Demonstrar}\\[2pt]
+         Encontrar contexto apropriado\\
+         Utilizar o artefato para resolver o problema};
+    \node[etapa, abaixo] (b5) at (b4.south)
+        {{\small\bfseries 5. Avaliar}\\[2pt]
+         Observar eficiência e eficácia\\
+         Voltar iterativamente ao projeto};
+    \node[etapa, abaixo] (b6) at (b5.south)
+        {{\small\bfseries 6. Comunicar}\\[2pt]
+         Publicações profissionais};
+
+    % Fluxo principal
+    \draw[fluxo] (b1) -- node[conhecimento] {Inferência} (b2);
+    \draw[fluxo] (b2) -- node[conhecimento] {Teoria} (b3);
+    \draw[fluxo] (b3) -- node[conhecimento] {Conhecimento para fazer} (b4);
+    \draw[fluxo] (b4) -- node[conhecimento] {Conhecimento para medir e analisar} (b5);
+    \draw[fluxo] (b5) -- node[conhecimento] {Conhecimento disciplinar} (b6);
+
+    % Setas de entrada e saída
+    \draw[thick, fill=white] ([xshift=-0.12cm, yshift=1.0cm]b1.north) -- ++(0,-0.5)
+        -- ++(-0.13,0) -- ++(0.25,-0.4) -- ++(0.25,0.4) -- ++(-0.13,0) -- ++(0,0.5) -- cycle;
+    \draw[thick, fill=white] ([xshift=-0.12cm, yshift=-0.1cm]b6.south) -- ++(0,-0.5)
+        -- ++(-0.13,0) -- ++(0.25,-0.4) -- ++(0.25,0.4) -- ++(-0.13,0) -- ++(0,0.5) -- cycle;
+
+    % Possíveis pontos de início
+    \node[inicio] (i1) at (b1 -| ix) {Início gerado por problema};
+    \node[inicio] (i2) at (b2 -| ix) {Início gerado por solução};
+    \node[inicio] (i3) at (b3 -| ix) {Início gerado por projeto e desenvolvimento};
+    \node[inicio] (i4) at (b4 -| ix) {Início gerado por cliente / contexto};
+
+    \foreach \k in {1,2,3,4} {
+        \draw[fluxo] (b\k.west) -- (i\k.east);
+        \draw[fluxo] (i\k.west) -- (i\k.west -| bus);
+    }
+
+    \coordinate (topo) at ([yshift=0.75cm]b1.north);
+    \draw[thick] (i4.west -| bus)
+        -- node[anchor=north, rotate=-90, inner sep=6pt, font=\small\bfseries]
+           {Possíveis pontos de início da pesquisa}
+        (topo -| bus) -- ([xshift=-0.12cm]topo);
+
+    % Interações dos processos
+    \draw[thick] (b5.east) -- (b5.east -| rbus)
+        -- node[anchor=south, rotate=-90, inner sep=6pt, font=\small\bfseries]
+           {Interações dos processos}
+        (b2.east -| rbus);
+    \draw[fluxo] (b2.east -| rbus) -- (b2.east);
+    \draw[fluxo] (b3.east -| rbus) -- (b3.east);
+\end{tikzpicture}

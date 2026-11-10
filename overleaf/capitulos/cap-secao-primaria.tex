@@ -1,0 +1,204 @@
+\chapter {MATERIAIS E MÉTODO}
+
+Este capítulo descreve os materiais e o método empregados no desenvolvimento e na avaliação do sistema proposto. Os materiais compreendem as ferramentas e tecnologias de implementação e os recursos de domínio que servem de matéria-prima ao sistema, apresentados na Seção~\ref{sec:materiais}; na sequência, expõe-se o método, que abrange as etapas de desenvolvimento, do levantamento de requisitos à implementação dos módulos, e os procedimentos de avaliação, com destaque para o estudo de caso com obra projetada e os testes de usabilidade, conduzidos segundo critérios de sucesso estabelecidos no Capítulo~\ref{cap:Desenvolvimento}.
+
+\section{Materiais}
+\label{sec:materiais}
+Os materiais do trabalho reúnem dois grupos. O primeiro são as ferramentas e tecnologias de implementação, as linguagens, \textit{frameworks} e ambientes de desenvolvimento, apresentadas no Quadro~\ref{quad:ferramentas} com a função de cada uma no projeto; a escolha privilegiou tecnologias de código aberto e aderentes à formação do curso, em coerência com os objetivos do trabalho. O segundo são os recursos de domínio sobre os quais o sistema se apoia, destacando-se a base pública de custos SINAPI, matéria-prima do módulo orçamentário, e o projeto estrutural da obra projetada para o estudo de caso.
+\begin{tabframed}[htb]
+ \caption{Ferramentas e tecnologias utilizadas no desenvolvimento do sistema}
+ \label{quad:ferramentas}
+ \renewcommand{\arraystretch}{1.5}
+ \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|l|>{\raggedright\arraybackslash}X|}
+ \hline
+ \multicolumn{1}{|c|}{\textbf{Tecnologia}} & \multicolumn{1}{c|}{\textbf{Categoria}} & \multicolumn{1}{c|}{\textbf{Função no projeto}} \\ \hline
+ Java & Linguagem & Desenvolvimento do \textit{backend} \\ \hline
+ Spring Boot & \textit{Framework} & API REST do sistema \\ \hline
+ Spring Data JPA & \textit{Framework} & Persistência de dados \\ \hline
+ Springdoc OpenAPI/Swagger UI & Documentação & Documentação interativa da API REST \\ \hline
+ PostgreSQL & Banco de dados & Armazenamento relacional \\ \hline
+ Apache POI & Biblioteca & Importação das planilhas SINAPI \\ \hline
+ React & \textit{Framework} & Interfaces web responsivas \\ \hline
+ TypeScript & Linguagem & Tipagem do \textit{frontend} \\ \hline
+ Vite & Ferramenta de \textit{build} & Empacotamento do \textit{frontend} \\ \hline
+ JUnit & \textit{Framework} de teste & Testes automatizados do \textit{backend} \\ \hline
+ Vitest & \textit{Framework} de teste & Testes automatizados do \textit{frontend} \\ \hline
+ Docker & Contêiner & Empacotamento e demonstração \\ \hline
+ Git/GitHub & Controle de versão & Repositório aberto (MIT) \\ \hline
+ Mermaid.live & Modelagem e documentação & Geração de diagramas \\ \hline
+ \end{tabularx}
+ \fonte{Autoria própria}
+ \addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Ferramentas e tecnologias utilizadas no desenvolvimento do sistema}
+\end{tabframed}
+\FloatBarrier
+
+O Quadro~\ref{quad:ferramentas} agrupa as tecnologias segundo a camada
+do sistema em que atuam. Java, Spring Boot, Spring Data JPA e PostgreSQL
+compõem o \textit{backend} e a persistência dos dados, com o Apache POI
+responsável pela importação da base SINAPI e o Springdoc OpenAPI, com o
+Swagger UI, pela documentação da API REST; React, TypeScript e Vite
+formam o \textit{frontend}; JUnit e Vitest sustentam os testes
+automatizados de cada uma dessas camadas; e Docker, Git/GitHub e Mermaid
+apoiam, respectivamente, o empacotamento, o versionamento e a
+documentação. Cada tecnologia é detalhada nas subseções seguintes.
+
+Completam os materiais as ferramentas empregadas na produção dos
+projetos da obra do estudo de caso. A planta baixa e os cortes foram
+elaborados no AutoCAD, software de desenho de precisão em 2D (bidimensional) e 3D (tridimensional)
+\cite{AUTODESK:2026}, com os ambientes dimensionados conforme regras vigentes de arquitetura \citeonline{NEUFERT:2015}. O projeto estrutural e a
+extração de seus quantitativos serão desenvolvidos no AltoQi Eberick
+\cite{ALTOQI_EBERICK:2026}, plataforma de projeto e dimensionamento
+estrutural, e os projetos elétrico e hidrossanitário, no AltoQi Builder
+\cite{ALTOQI_BUILDER:2026}, software para projetos de instalações
+prediais, ambos na etapa de construção do estudo de caso, no Trabalho
+de Conclusão de Curso II. As planilhas de extração desses sistemas alimentarão a aplicação web; para a validação, não serão importadas as listas completas, mas uma
+amostra representativa de itens de cada disciplina. Já os quantitativos arquitetônicos, como paredes, vãos, revestimentos, esquadrias e coberturas, por não terem extração automática em projeto bidimensional, serão medidos na prancha e lançados em planilha
+padronizada, a ser importada pelo sistema. Independentemente da via de entrada, todas as origens convergem para alimentar o mesmo vínculo com o orçamento.
+
+\subsection{Java}
+Java é a linguagem de programação do \textit{backend} do sistema. Trata-se de linguagem de programação e plataforma de computação, executada pela \textit{Java Virtual Machine} (JVM), sobre a qual muitos dos serviços e aplicativos atuais são desenvolvidos \cite{ORACLE:2026java}. Sua presença na formação do curso reduz o risco técnico do projeto.
+
+\subsection{Spring Boot}
+Spring Boot é o \textit{framework} de aplicação do \textit{backend}. Trata-se de ferramenta que torna o desenvolvimento de aplicações web e microsserviços com o Spring Framework mais rápido e fácil, por meio de autoconfiguração e de uma abordagem opinativa de configuração \cite{IBM:2026springboot}. No sistema, acelera o desenvolvimento da API REST.
+
+\subsection{Spring Data JPA}
+Spring Data JPA é o módulo de persistência do \textit{backend}. Facilita a implementação de repositórios baseados na \textit{Java Persistence API} (JPA): o desenvolvedor declara as interfaces de repositório, e o Spring as implementa automaticamente \cite{SPRING:2026jpa}. No sistema, permite que as regras de vínculo entre quantitativos e orçamento fiquem expressas no modelo de objetos.
+
+\subsection{Springdoc OpenAPI e Swagger UI}
+Springdoc OpenAPI é a biblioteca de documentação da API REST do \textit{backend}. Trata-se de biblioteca Java que automatiza a geração da documentação de APIs em projetos Spring Boot, examinando a aplicação em tempo de execução para inferir a semântica da API a partir das configurações do Spring, da estrutura das classes e das anotações \cite{SPRINGDOC:2026}. A documentação gerada segue a especificação OpenAPI e é apresentada pelo Swagger UI, interface produzida automaticamente a partir dessa especificação, que permite a desenvolvedores e consumidores visualizar e interagir com os recursos da API \cite{SMARTBEAR:2026swaggerui}. No sistema, mantém a documentação dos \textit{endpoints} sincronizada com o código e permite exercitá-los, como a aprovação e a rejeição de apontamentos, antes da conclusão do \textit{frontend}; o acesso fica restrito aos ambientes de desenvolvimento e de demonstração e submetido à autenticação (RNF07).
+
+\subsection{PostgreSQL}
+PostgreSQL é o sistema gerenciador de banco de dados do projeto. Trata-se de banco de dados relacional de objetos de código aberto, compatível com o padrão \textit{Structured Query Language} (SQL) e com transações que preservam a validade dos dados mesmo em caso de falhas \cite{GOOGLE:2026postgresql}. Essa garantia é decisiva para as operações de vínculo entre quantitativos e orçamento.
+
+\subsection{Apache POI}
+Apache POI é o \textit{framework} Java empregado na leitura de planilhas. Trata-se de projeto de código aberto que possibilita a leitura e a escrita de dados em documentos do Microsoft Office, como arquivos Excel \cite{DEVMEDIA:2014poi}. No sistema, realiza a importação da base de referência de custos SINAPI, convertendo insumos e composições em registros consultáveis pelo módulo orçamentário.
+
+\subsection{React}
+React é a tecnologia de construção das interfaces do \textit{frontend}. Trata-se de biblioteca JavaScript de código aberto, criada pelo Facebook (atual Meta), usada para criar interfaces de usuário a partir de componentes, pequenas partes de código que representam porções específicas da interface \cite{NEVES:2023react}. No sistema, a mesma base de código atende à visão do engenheiro, em desktop, e à do canteiro, em dispositivos móveis.
+
+\subsection{TypeScript}
+TypeScript é a linguagem do \textit{frontend}. Trata-se de linguagem desenvolvida e mantida pela Microsoft, que introduz tipagem estática ao JavaScript: seu compilador verifica erros antes da execução e converte o código para JavaScript \cite{NEVES:2024typescript}. No sistema, a tipagem antecipa erros, tornando as interfaces mais manuteníveis.
+
+\subsection{Vite}
+Vite é a ferramenta de construção e desenvolvimento do \textit{frontend}. Ela repensou a forma de servir o código durante o desenvolvimento: em vez de empacotar toda a aplicação antes de exibi-la no navegador, serve os módulos sob demanda, o que torna a inicialização do servidor de desenvolvimento quase instantânea, independentemente do tamanho da aplicação \cite{VITE:2026}. No sistema, essa agilidade acelera a iteração sobre as interfaces.
+
+\subsection{JUnit}
+JUnit é o \textit{framework} de testes automatizados do \textit{backend}. Trata-se de uma \textit{Application Programming Interface} (API) de código aberto para a criação de testes unitários em Java, com a qual se avaliam classes e métodos para verificar se apresentam o comportamento desejado \cite{DEVMEDIA:2020junit}. No sistema, cobre as regras críticas do domínio, como as conversões de unidade, os indicadores de prazo e a composição dos Benefícios e Despesas Indiretas (BDI), dando suporte direto à validação do trabalho.
+
+\subsection{Vitest}
+Vitest é o \textit{framework} de testes automatizados do \textit{frontend}. Trata-se de um \textit{framework} de testes nativo do ecossistema Vite, criado para fazer os testes funcionarem de forma integrada às aplicações construídas com ele \cite{VITEST:2026}. No sistema, cobre os componentes React e as funções de apresentação, como o cálculo dos percentuais de avanço.
+
+\subsection{Docker}
+Docker é a plataforma de contêineres empregada no empacotamento do sistema. Trata-se de plataforma de código aberto para criar, implantar, executar e gerenciar contêineres, componentes executáveis padronizados que combinam o código da aplicação com suas bibliotecas e dependências \cite{IBM:2024docker}. Com ela, \textit{backend}, \textit{frontend} e banco de dados são distribuídos de forma isolada e reproduzível, garantindo o ambiente de demonstração do trabalho em qualquer máquina.
+
+\subsection{Git e GitHub}
+Git é o sistema de controle de versão do projeto, e o GitHub, a plataforma que hospeda o repositório remoto. O Git é um sistema de controle de versão distribuído e amplamente adotado, responsável por guardar o histórico de alterações dos arquivos; o GitHub é a plataforma de hospedagem e colaboração construída sobre ele \cite{ALURA:2025git}. No trabalho, além do versionamento, o repositório público viabiliza a publicação do sistema sob licença MIT \cite{SANTOS:2026repo}.
+
+\subsection{Mermaid}
+Mermaid é a ferramenta empregada na produção dos diagramas da documentação. Trata-se de linguagem de \textit{script} semelhante a \textit{Markdown} (MD) para geração de diagramas a partir de texto, executada por meio de JavaScript, apresentada como alternativa de código aberto a ferramentas pesadas de diagramação \cite{MERMAID:2026}. No trabalho, produz os diagramas de casos de uso, dos fluxos críticos e do modelo de dados.
+
+\subsection{Figma}
+Figma é a ferramenta empregada na prototipagem das interfaces do sistema. Trata-se de ferramenta de design de interfaces colaborativa, que roda no navegador e ajuda a criar, testar e compartilhar designs \cite{FIGMA:2026}. No trabalho, produziu os protótipos das três visões apresentados na seção de prototipagem.
+
+\subsection{Declaração de uso de inteligência artificial generativa}
+
+Em atendimento ao disposto na Portaria CNPq nº 2.664, de 2026
+\cite{BRASIL:2026portaria}, declara-se o uso de ferramentas de Inteligência
+Artificial Generativa (IAG) na elaboração do presente trabalho, com a especificação de ferramenta, fase e finalidade. Na fase de redação deste
+documento, utilizou-se o Z.ai (modelo GLM, \textit{General Language Model}), para a revisão textual, a organização e a verificação de fontes e a redação preliminar de trechos,
+sob edição e validação integral do autor. Na fase de construção do sistema, prevista para o Trabalho de Conclusão de Curso II, será utilizado o Cursor, ambiente de desenvolvimento assistido por IAG, para a geração e a refatoração de código-fonte, sob revisão e decisão final do autor. Adicionalmente, as ferramentas Gemini (Google) e DeepSeek são empregadas de forma ocasional, para esclarecimentos pontuais durante a pesquisa, com validação integral do autor. A responsabilidade pelo conteúdo final do trabalho, inclusive quanto a eventuais imprecisões, é integralmente do autor.
+
+\section{Método}
+
+Esta seção descreve o método do trabalho em dois níveis: a metodologia
+de pesquisa, que enquadra o estudo no paradigma de \textit{Design Science
+Research} (DSR), e o processo de construção do artefato, orientado pelas
+atividades de engenharia de software.
+
+O trabalho se enquadra em DSR, que se constitui em um processo rigoroso
+de projetar artefatos para resolver problemas, avaliar o que foi
+projetado e comunicar os resultados obtidos \cite{FREITAS:2017}. Como
+estratégia metodológica, adota-se a \textit{Design Science Research
+Methodology} (DSRM), proposta para pesquisas de natureza tecnológica, cujo produto é o próprio artefato, e desenvolvida a partir de seis etapas procedurais: identificação do problema e sua motivação, definição dos objetivos para a solução, projeto e desenvolvimento, demonstração, avaliação e comunicação \cite{FREITAS:2017}, conforme ilustra a Figura~\ref{fig:dsrm}.
+
+\begin{figure}[!htbp]
+    \centering
+    \caption{Etapas da DSRM}
+    \label{fig:dsrm}
+    \input{figuras/metodologia/dsrm-etapas}
+    \fonte{Adaptado de Jappur (2014) \textit{apud} Junior \textit{et al.} (2017)}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Etapas da DSRM}
+\end{figure}
+\FloatBarrier
+
+A Figura~\ref{fig:dsrm} organiza as seis etapas em sequência vertical,
+da identificação do problema à comunicação, e indica, à esquerda, os
+quatro pontos possíveis de início da pesquisa: gerado pelo problema,
+pela solução, pelo projeto e desenvolvimento ou pelo cliente e seu
+contexto. Entre as etapas, os rótulos indicam o conhecimento que uma
+transmite à seguinte, da inferência e da teoria ao conhecimento para
+fazer, para medir e analisar e, por fim, ao conhecimento disciplinar
+comunicado. À direita, as interações dos processos representam a
+natureza iterativa do método: os resultados da avaliação retornam à
+definição dos objetivos e ao projeto do artefato. Neste trabalho, o
+início é gerado pelo problema, e as etapas são mapeadas a seguir no
+desenvolvimento do trabalho.
+
+A primeira atividade, a identificação do problema e da motivação, foi
+realizada no capítulo introdutório. O problema de gestão de obras de
+pequeno e médio porte foi caracterizado com dados setoriais, e a
+motivação decorre da trajetória do autor como engenheiro civil. A
+segunda, a definição dos objetivos da solução, corresponde à proposta
+aprovada e ao objetivo geral do trabalho: desenvolver e avaliar uma
+versão mínima viável de sistema web de código aberto para orçamentação e
+acompanhamento de obras, com o escopo fechado na versão mínima e
+delimitado à base SINAPI do Paraná.
+
+A terceira atividade, o projeto e o desenvolvimento do artefato, é
+conduzida segundo um processo iterativo de engenharia de software,
+descrito na sequência. A quarta, a demonstração, consiste no estudo de caso com obra projetada para fins de teste: um sobrado de dois pavimentos, dimensionado para exercitar o vínculo entre quantitativos e orçamento em três cenários adversos, detalhados a seguir. Sua planta baixa e cortes encontram-se elaborados e constam no Apêndice~\ref{ap:ap-obra}. A obra foi dimensionada de modo que sua execução no sistema exercite três cenários adversos, declarados antes da implementação:
+\begin{itemize}
+  \item \textbf{Cotação atrasada}: com o orçamento montado, registra-se
+  a cotação tardia de um insumo de mercado, a esquadria de alumínio sob
+  medida, e o orçamento e os indicadores devem refletir o novo preço
+  sem relançamento manual (RF07);
+  \item \textbf{Correção de quantitativo}: altera-se um quantitativo de
+  projeto, a alvenaria, de 120 para 135 m\textsuperscript{2}, e as
+  linhas vinculadas devem recalcular-se automaticamente, permanecendo
+  intactas as linhas sem vínculo (RF09);
+  \item \textbf{Unidade incomum}: importa-se um item em unidade não
+  usual, o bloco cerâmico, por milheiro, exercitando a regra de
+  compatibilidade de unidade do vínculo (RF08).
+\end{itemize}
+A quinta atividade, a avaliação, reúne os três procedimentos definidos para o trabalho, amparados nas formas de avaliação previstas na literatura de DSR \cite{FREITAS:2017}: testes automatizados das regras críticas, confrontação dos resultados do estudo de caso com critérios de sucesso registrados previamente à execução e experimento controlado de usabilidade com os perfis previstos, medindo sucesso de tarefa e usabilidade percebida (\textit{System Usability Scale}, SUS), cujo instrumento consta no Apêndice~\ref{ap:ap-sus}. A sexta e última atividade, a comunicação, concretiza-se nesta monografia e na publicação do código-fonte em repositório aberto, sob licença MIT.
+
+Dentro da atividade de projeto e desenvolvimento, o sistema é construído
+segundo o fluxo de processo iterativo de Pressman e Maxim
+\cite{PRESSMAN:2021}, em cinco atividades: comunicação, planejamento,
+modelagem, construção e entrega. A comunicação compreende o levantamento
+contínuo de requisitos; o planejamento, a delimitação do escopo, a
+definição da \textit{stack} tecnológica e o experimento preliminar de
+importação da base SINAPI; a modelagem, a documentação de requisitos, os
+casos de uso e o modelo de dados, em especial a hierarquia obra,
+pavimento, etapa e item, e o vínculo de um item de quantitativo a
+múltiplas linhas de orçamento.
+
+A construção corresponde à implementação dos módulos, conduzida como
+prática contínua e não como etapa isolada: cada módulo do
+\textit{backend} é implementado em Java com o Spring Boot, expondo os
+serviços por meio da API REST, documentada no padrão OpenAPI e
+explorável pelo Swagger UI, com o acesso a dados pelo Spring Data JPA
+sobre o PostgreSQL; o \textit{frontend} é implementado em React com
+TypeScript, compondo as interfaces do engenheiro, do canteiro e do
+cliente. A cada módulo, as regras críticas são especificadas e
+verificadas por testes automatizados (JUnit no \textit{backend} e
+Vitest no \textit{frontend}), executados a cada alteração, e o código
+é versionado em repositório Git com hospedagem no GitHub, mantendo o
+histórico disponível para auditoria desde o início do desenvolvimento.
+Por fim, a etapa de entrega não compreende implantação em produção nem
+uso por usuários finais: a entrega se realiza na documentação do
+Trabalho de Conclusão de Curso II (TCC II), na qual o sistema será
+apresentado com protótipos, interfaces e código-fonte, e,
+complementarmente à documentação, na publicação do código em repositório
+aberto \cite{SANTOS:2026repo}, sob licença \textit{Massachusetts Institute of Technology} (MIT), com ambiente de demonstração empacotado em
+contêineres.

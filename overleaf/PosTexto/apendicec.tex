@@ -1,0 +1,50 @@
+%%%% APÊNDICE — RENDIMENTO POR PORTE DE MUNICÍPIO
+\cleardoublepage
+\thispagestyle{empty}
+\refstepcounter{chapter} % incrementa o contador
+\label{ap:ap-renda}
+\vspace*{\fill}
+\begin{center}
+    {\bfseries APÊNDICE~\thechapter{ -- }Rendimento do trabalho por porte de município}
+\end{center}
+\vspace*{\fill}
+\addcontentsline{toc}{chapter}{APÊNDICE~\thechapter{ -- }Rendimento do trabalho por porte de município}
+\newpage
+
+Este apêndice documenta o cálculo que sustenta, no referencial teórico, a comparação entre o custo das licenças e a renda do engenheiro fora dos grandes centros. A renda de referência adotada, de cinco salários mínimos, provém do Mini-Censo do Confea, cuja amostra se concentra no Sudeste (54\% dos entrevistados) e em São Paulo (29\%) e cujo relatório não desagrega a renda por estado nem por porte de município \cite{CONFEA:2025censo}. O cálculo verifica, com dados oficiais de cobertura municipal, se essa referência se sustenta nas cidades menores.
+
+Os dados provêm do Censo Demográfico 2022. Da Tabela SIDRA 10281 \cite{IBGE:2025censorend}, extraíram-se, para cada município, o número de pessoas de 14 anos ou mais ocupadas e com rendimento do trabalho e o valor do rendimento nominal mensal médio e mediano de todos os trabalhos, na categoria de nível de instrução ``superior completo'' e nos totais de sexo, de cor ou raça e de condição de contribuição previdenciária. Da Tabela SIDRA 4709 \cite{IBGE:2023censopop}, extraiu-se a população residente de cada município, critério de agrupamento por porte. As duas tabelas foram consultadas em 10 de novembro de 2026, e o cruzamento abrangeu 5.570 municípios.
+
+Os municípios foram agrupados em cinco faixas de população residente e, à parte, em capitais (as 26 capitais estaduais e Brasília) e demais municípios, primeiro para o país e depois apenas para os 399 municípios do Paraná, estado em que este trabalho se desenvolve. O rendimento médio de cada grupo é a média dos rendimentos municipais ponderada pelo número de ocupados de cada município, isto é, a razão entre a massa de rendimentos e o total de ocupados do grupo, o que equivale à média de todos os ocupados do grupo, e não à média simples das médias municipais, que daria o mesmo peso a um município de 3 mil e a outro de 3 milhões de habitantes. Os valores, de 2022, foram também expressos em salários mínimos daquele ano (R\$ 1.212,00), unidade que os torna comparáveis à renda de referência sem depender de correção monetária. A Tabela~\ref{tab:renda-porte} apresenta os resultados.
+
+\begin{table}[htbp]
+\caption{Rendimento médio mensal do trabalho dos ocupados com nível superior completo, por porte de município --- Brasil e Paraná, 2022}
+\label{tab:renda-porte}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Brasil}} & \multicolumn{3}{c}{\textbf{Paraná}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Recorte} & \textbf{Mun.} & \textbf{Média (R\$)} & \textbf{SM} & \textbf{Mun.} & \textbf{Média (R\$)} & \textbf{SM} \\
+\midrule
+\multicolumn{7}{l}{\textit{Porte (habitantes)}} \\
+Menos de 20 mil & 3.860 & 3.550 & 2,9 & 307 & 3.941 & 3,3 \\
+De 20 mil a menos de 50 mil & 1.053 & 3.988 & 3,3 & 57 & 4.475 & 3,7 \\
+De 50 mil a menos de 100 mil & 338 & 4.577 & 3,8 & 13 & 5.025 & 4,1 \\
+De 100 mil a menos de 500 mil & 278 & 5.363 & 4,4 & 20 & 5.273 & 4,4 \\
+500 mil ou mais & 41 & 7.207 & 5,9 & 2 & 7.109 & 5,9 \\
+\midrule
+\multicolumn{7}{l}{\textit{Condição de capital}} \\
+Capitais & 27 & 7.525 & 6,2 & 1 & 7.392 & 6,1 \\
+Demais municípios & 5.543 & 4.841 & 4,0 & 398 & 4.955 & 4,1 \\
+\midrule
+\textbf{Total} & \textbf{5.570} & \textbf{5.796} & \textbf{4,8} & \textbf{399} & \textbf{5.628} & \textbf{4,6} \\
+\bottomrule
+\end{tabular}
+\fonte{Elaborado pelo autor com base em \citeonline{IBGE:2025censorend,IBGE:2023censopop}. Mun.: número de municípios; SM: salário mínimo de 2022 (R\$ 1.212,00). Pato Branco (PR), 14.058 ocupados com nível superior: média de R\$ 5.932 (4,9 SM) e mediana de R\$ 4.000 (3,3 SM)}
+\end{table}
+
+O rendimento cresce de forma contínua com o porte do município: nos municípios com menos de 20 mil habitantes, a média corresponde a 49\% da observada nos de 500 mil ou mais, e, fora das capitais, a 64\% da registrada nelas. Apenas o grupo dos maiores municípios e o das capitais superam a renda de referência de cinco salários mínimos. O Paraná reproduz o padrão nacional: 307 de seus 399 municípios têm menos de 20 mil habitantes, e neles a média, de 3,3 salários mínimos, corresponde a 55\% da observada em Curitiba e Londrina, os dois de 500 mil ou mais; fora da capital, a média é de 4,1 salários mínimos, ante 6,1 em Curitiba. Em Pato Branco (PR), município de 91,8 mil habitantes em que este trabalho se desenvolve, a média de 4,9 salários mínimos convive com mediana de R\$ 4.000,00, ou 3,3 salários mínimos: metade dos graduados ocupados no município recebia até esse valor.
+
+A leitura desses números exige quatro ressalvas. Primeiro, o recorte por nível superior completo é uma aproximação: o Censo não isola os engenheiros no nível municipal, e a renda média dos engenheiros tende a superar a do conjunto dos graduados; o que se aproveita da tabela é, por isso, o gradiente relativo entre os portes, e não o nível absoluto. Segundo, os resultados de trabalho e rendimento do Censo 2022 são preliminares da amostra e podem ser revistos quando o IBGE divulgar os definitivos \cite{IBGE:2025censorend}. Terceiro, os valores referem-se a 2022, efeito neutralizado em parte pela expressão em salários mínimos do mesmo ano. Quarto, a média é sensível a rendimentos muito altos, razão pela qual se apresenta também a mediana de Pato Branco; as medianas municipais, contudo, não podem ser agregadas por faixa, o que restringe esse indicador ao caso individual.
+
+O procedimento é reprodutível: o \textit{script} que consulta as duas tabelas pela interface de programação do SIDRA e executa o agrupamento está publicado no repositório do trabalho \cite{SANTOS:2026repo}, em \texttt{docs/renda\_por\_porte\_censo2022.py}, e reproduz a Tabela~\ref{tab:renda-porte} com o comando \texttt{python docs/renda\_por\_porte\_censo2022.py}.

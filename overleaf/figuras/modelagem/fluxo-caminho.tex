@@ -1,0 +1,70 @@
+\begin{tikzpicture}[
+    font=\footnotesize,
+    every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    origem/.style={
+        rectangle, draw, fill=white,
+        text width=2.1cm, align=center,
+        minimum height=0.9cm, inner sep=3pt
+    },
+    passo/.style={
+        rectangle, draw, thick, fill=gray!10,
+        text width=2.2cm, align=center,
+        minimum height=1.8cm, inner sep=3pt
+    },
+    preco/.style={
+        rectangle, draw, thick, fill=gray!10,
+        text width=2.2cm, align=center,
+        minimum height=1.2cm, inner sep=3pt
+    },
+    rejeicao/.style={
+        rectangle, draw, dashed, fill=white,
+        text width=2.4cm, align=center,
+        minimum height=0.9cm, inner sep=3pt
+    },
+    decisao/.style={
+        diamond, draw, thick, fill=gray!10, aspect=1.6,
+        text width=2.0cm, align=center, inner sep=1pt
+    },
+    fluxo/.style={draw, thick, -latex},
+    rotulo/.style={font=\scriptsize, inner sep=2pt}
+]
+    % Origens
+    \draw[dashed, gray] (-0.15,-2.4) rectangle (2.45,2.55);
+    \node[font=\scriptsize\bfseries] at (1.15,2.3) {Origens};
+    \node[origem] (o1) at (1.15, 1.55) {Planilha\\ arquitetônica};
+    \node[origem] (o2) at (1.15, 0)    {Extração estrutural\\ (Eberick)};
+    \node[origem] (o3) at (1.15,-1.55) {Extração de\\ instalações (Builder)};
+
+    % Caminho comum até o vínculo
+    \node[passo] (val) at (4.1,0)  {{\bfseries Validação}\\ tipo, unidade e quantidade};
+    \node[passo] (alo) at (7.0,0)  {{\bfseries Alocação na hierarquia}\\ pavimento ou obra geral};
+    \node[passo, text width=2.0cm] (item) at (9.75,0) {{\bfseries Item quantitativo}};
+    \node[decisao] (vin) at (13.7,0) {Unidade compatível?};
+
+    % Rejeições
+    \node[rejeicao] (rej1) at (4.1,2.3)  {Lista de rejeição com motivo};
+    \node[rejeicao] (rej2) at (13.7,2.3) {Rejeição com aviso};
+
+    % Formação do preço
+    \node[passo] (lin) at (13.7,-3.0) {{\bfseries Linha de orçamento}\\ composição da base ou cotação};
+    \node[preco] (cd)  at (9.75,-3.0) {{\bfseries Custo direto}};
+    \node[preco] (bdi) at (7.0,-3.0)  {{\bfseries BDI}};
+    \node[preco, very thick, fill=gray!30] (pf) at (4.1,-3.0) {{\bfseries Preço final}};
+
+    % Convergência das origens
+    \coordinate (bus) at (2.6,0);
+    \foreach \o in {o1,o2,o3} \draw[thick] (\o.east) -- (\o.east -| bus);
+    \draw[thick] (o1.east -| bus) -- (o3.east -| bus);
+    \draw[fluxo] (bus) -- (val.west);
+
+    % Fluxo principal
+    \draw[fluxo] (val) -- (alo);
+    \draw[fluxo] (alo) -- (item);
+    \draw[fluxo] (item) -- node[rotulo, above] {vínculo} (vin);
+    \draw[fluxo] (val) -- node[rotulo, right] {rejeitados} (rej1);
+    \draw[fluxo] (vin) -- node[rotulo, right] {não} (rej2);
+    \draw[fluxo] (vin) -- node[rotulo, right] {sim} (lin);
+    \draw[fluxo] (lin) -- (cd);
+    \draw[fluxo] (cd) -- (bdi);
+    \draw[fluxo] (bdi) -- (pf);
+\end{tikzpicture}

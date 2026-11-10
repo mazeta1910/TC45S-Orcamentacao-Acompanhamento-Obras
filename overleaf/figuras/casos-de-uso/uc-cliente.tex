@@ -1,0 +1,27 @@
+\begin{tikzpicture}[
+    font=\small,
+    usecase/.style={
+        ellipse, draw, thick, fill=gray!8,
+        text width=4.6cm, align=center,
+        minimum height=1cm, inner sep=1pt,
+        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+    },
+    assoc/.style={draw, gray!70!black}
+]
+    \begin{scope}[thick]
+        \draw (0,1.0) circle (0.25);
+        \draw (0,0.75) -- (0,-0.2);
+        \draw (-0.45,0.45) -- (0.45,0.45);
+        \draw (0,-0.2) -- (-0.35,-0.8);
+        \draw (0,-0.2) -- (0.35,-0.8);
+    \end{scope}
+    \node[font=\small\bfseries] at (0,-1.15) {Cliente};
+    \coordinate (ator) at (0.6,0.2);
+
+    \draw[thick, rounded corners=4pt] (3.4,1.55) rectangle (11.0,-0.45);
+    \node[font=\small\bfseries] at (7.2,1.15) {Visão do cliente};
+
+    \node[usecase] (uc1) at (7.2,0.2) {Consultar portal de acompanhamento};
+
+    \draw[assoc] (ator) -- (uc1.west);
+\end{tikzpicture}

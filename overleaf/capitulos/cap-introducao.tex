@@ -1,0 +1,52 @@
+\chapter{Introdução}\label{cap:introducao}
+
+Este capítulo apresenta as considerações iniciais do trabalho, situando o contexto de digitalização da construção civil e o problema de gestão de obras de pequeno e médio porte. Em seguida, são expostos o objetivo geral e os objetivos específicos que orientam o desenvolvimento e a avaliação do sistema web de orçamentação e acompanhamento de obras proposto, e a justificativa que sustenta a realização do trabalho.
+
+\section{Considerações iniciais}
+\label{sec: consideracoes-iniciais}
+
+A construção civil figura entre os setores de menor avanço na digitalização, diagnóstico formulado em meados da década de 2010 \cite{MCKINSEY:2016imagining} e reafirmado por relatos recentes do setor \cite{MCKINSEY:2023startup}. Essa baixa digitalização acompanha a estagnação na produtividade: entre 2000 e 2022, o setor cresceu apenas 10\%, ante 90\% na manufatura \cite{MCKINSEY:2026ai}. 
+No Brasil, o setor combina peso econômico e atraso de gestão: o Produto Interno Bruto (PIB) da construção atingiu R\$ 359,5 bilhões em 2024 \cite{CBIC:2025}, mas apenas 20,6\% das empresas utilizavam \textit{Building Information Modeling} (BIM) em março de 2024, ante 9,2\% em 2018 \cite{FGVIBRE:2024}. O resultado dessa defasagem aparece na prática: 9 em cada 10 profissionais relatam que os projetos em que intervêm excedem prazos e custos previstos, e 70\% atribuem os atrasos a deficiências nos processos, não a fatores externos \cite{BFB:2024painel}. 
+
+O quadro se repete no compartilhamento de informações: mais da metade dos profissionais (52,9\%) ainda intercambia dados com terceiros por meio de arquivos, enquanto apenas 27,2\% utilizam plataformas de gestão compartilhada \cite{BFB:2024painel}. Nesse contexto, a gestão de obras de pequeno e médio porte, recorte deste trabalho, permanece apoiada em planilhas dispersas e comunicação informal. O resultado é a baixa visibilidade do andamento para o engenheiro, a opacidade para o cliente e um registro de canteiro dependente de quem está fisicamente na obra, uma problemática já identificada na trajetória do autor como engenheiro civil \cite{SANTOS:2022}.
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+Esta seção apresenta o objetivo geral do trabalho e os objetivos específicos que o desdobram em etapas de desenvolvimento e validação, do levantamento de requisitos à análise e à divulgação dos resultados, conduzindo, em conjunto, ao alcance do objetivo proposto.
+
+\subsection{Objetivo geral}
+\label{subsec:objetivo-geral}
+
+Desenvolver e avaliar uma versão mínima viável de sistema web de código aberto para orçamentação e acompanhamento de obras na construção civil, integrando base oficial de custos, quantitativos de projeto, plano de etapas com datas previstas, apontamento de avanço e portal transparente ao cliente.
+
+\subsection{Objetivos específicos}
+\label{subsec:objetivos-especificos}
+
+\begin{itemize}
+  \item Realizar o levantamento de requisitos funcionais e não funcionais do sistema, considerando as necessidades de orçamentação, acompanhamento de avanço e transparência ao cliente em obras de pequeno e médio porte;
+  \item Projetar a arquitetura do sistema web, o modelo de dados e as interfaces, incluindo a estrutura necessária à importação e consulta da base oficial de custos e ao vínculo entre quantitativos e linhas de orçamento;
+  \item Implementar o módulo de orçamentação, permitindo a montagem do orçamento da obra a partir da base oficial de custos, de cotações de terceiros e de benefícios e despesas indiretas simplificados;
+  \item Implementar o módulo de quantitativos e o vínculo de cada item de quantitativo a uma ou mais linhas de orçamento, com regras explícitas de unidade e quantidade;
+  \item Implementar o plano de etapas com datas previstas, a visualização do avanço em cronograma gráfico e os indicadores de desvio de prazo (planejado versus realizado);
+  \item Implementar o apontamento de avanço no canteiro por interface adaptada a dispositivos móveis e o portal de consulta ao cliente em modo somente leitura;
+  \item Validar o sistema por meio de testes automatizados, estudo de caso com obra projetada para fins de teste e testes de usabilidade com usuários dos perfis previstos, observando requisitos de autenticação e proteção de dados pessoais;
+  \item Analisar e documentar os resultados obtidos na validação, disponibilizando o código-fonte do sistema em repositório aberto.
+\end{itemize}
+
+\section{Justificativa}
+\label{sec:justificativa}
+
+Esta seção apresenta os argumentos que sustentam a realização do trabalho: a relevância do problema de gestão de obras, a adequação da solução proposta ao público-alvo e as contribuições acadêmicas e sociais esperadas.
+
+A gestão de obras de pequeno e médio porte apoia-se, ainda, em instrumentos fragmentados, planilhas dispersas, intercâmbio de arquivos e comunicação informal. Como as deficiências de processo figuram entre os principais geradores de atrasos e sobrecustos relatados pelos profissionais do setor \cite{BFB:2024painel}, intervir nessa camada de gestão significa atacar uma causa interna e modificável do problema, ao contrário dos fatores macroeconômicos e externos, sobre os quais o gestor não tem controle.
+
+A adoção de ferramentas digitais para mitigar essas falhas, contudo, esbarra mais na economia do que na cultura. No contexto da adoção do BIM, por exemplo, o investimento financeiro necessário para adquirir licenças de software é a barreira mais citada (43,1\%), correspondendo a quase o dobro da segunda colocada, que é a falta de demanda pela tecnologia (23,1\%). Em contrapartida, a percepção da tecnologia é positiva para 77,1\% dos profissionais, e 72,3\% lhe atribuem grande importância \cite{BFB:2024painel}. Ou seja: não falta disposição para modernizar a gestão, falta acesso. 
+
+Esse obstáculo pesa sobretudo sobre o engenheiro em início de carreira. Metade dos profissionais com até cinco anos de registro recebe até cinco salários mínimos \cite{CONFEA:2025censo}, e a atuação por conta própria, em que as licenças deixam de ser custeadas pelo empregador, quase dobrou entre os engenheiros na última década \cite{SENGERJ:2025pj}. Para o recém-formado que assume as próprias obras, reunir as ferramentas proprietárias de projeto e de gestão custa mais de três meses dessa renda por ano, valor que ele não tem condições de pagar (Quadro~\ref{quad:licencas}). Fora dos grandes centros o peso é ainda maior: as licenças custam o mesmo em todo o país, mas, nos municípios com menos de 20 mil habitantes, o rendimento médio dos ocupados com nível superior não chega à metade do observado nos de 500 mil ou mais \cite{IBGE:2025censorend}.
+
+Diante desse cenário, uma solução web de código aberto elimina justamente o obstáculo financeiro e aproxima a gestão digital do público que mais sofre com ele: o engenheiro autônomo e as pequenas equipes. De acordo com o Instituto Brasileiro de Geografia e Estatística (IBGE), eles são o retrato fiel do setor, já que 85,2\% das empresas de construção ocupam de 0 a 4 pessoas, enquanto apenas 1,2\% ocupam mais de 50 \cite{IBGE:2024cempre}. Este é, historicamente, o público menos atendido pelo mercado de software, pois a alta pulverização e o baixo orçamento disponível fazem com que soluções proprietárias raramente alcancem as empresas de menor porte \cite{MCKINSEY:2023startup}.
+
+Além de viabilizar o custo, o projeto avança em frentes de inclusão operacional. O apontamento de avanço por interface adaptada a dispositivos móveis incorpora à gestão digital o profissional de canteiro, um perfil que sequer integra as amostras dos levantamentos setoriais de digitalização, frequentemente restritos a profissionais registrados no Conselho Regional de Engenharia e Agronomia (CREA) e no Conselho de Arquitetura e Urbanismo (CAU) \cite{BFB:2024painel}. Em paralelo, o portal de acompanhamento, projetado segundo princípios de interação humano-computador (IHC) para usuários leigos, devolve ao cliente a visão do andamento num momento em que cresce a pressão do mercado por transparência e rastreabilidade \cite{MCKINSEY:2023startup}. Soma-se a isso a integração dos quantitativos à base pública de custos (SINAPI) \cite{CAIXA:2026}, que reaproveita um patrimônio nacional de referência de preços em favor de um processo orçamentário transparente.
+
+Academicamente, o trabalho dá continuidade à linha de investigação iniciada em estudo anterior do autor, que diagnosticou a subestimação das tecnologias da informação e comunicação pela engenharia civil como fonte primária de improdutividade \cite{SANTOS:2022}. Propõe-se aqui construir e avaliar rigorosamente, com critérios de sucesso definidos previamente, a solução que antes fora apenas esboçada. A exemplo da filosofia que o próprio sistema adota, a disponibilização da base de código sob licença aberta garante sua reutilização, auditoria e evolução orgânica pela comunidade, servindo inclusive como ferramenta didática para cursos de tecnologia e engenharia.

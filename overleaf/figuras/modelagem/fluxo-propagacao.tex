@@ -1,0 +1,47 @@
+\begin{tikzpicture}[
+    font=\footnotesize,
+    every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    inicio/.style={
+        rectangle, draw, thick, rounded corners=6pt, fill=gray!30,
+        text width=1.8cm, align=center,
+        minimum height=1.6cm, inner sep=3pt
+    },
+    passo/.style={
+        rectangle, draw, thick, fill=gray!10,
+        text width=2.0cm, align=center,
+        minimum height=1.6cm, inner sep=3pt
+    },
+    decisao/.style={
+        diamond, draw, thick, fill=gray!10, aspect=1.5,
+        text width=1.8cm, align=center, inner sep=1pt
+    },
+    fluxo/.style={draw, thick, -latex},
+    rotulo/.style={font=\scriptsize, inner sep=2pt}
+]
+    % Gatilho
+    \node[inicio] (cor) at (1.0,0) {{\bfseries Correção do quantitativo}};
+
+    % Transação
+    \draw[dashed, gray] (2.3,-1.15) rectangle (13.0,1.4);
+    \node[font=\scriptsize\bfseries, anchor=north west] at (2.35,1.4) {Transação (tudo ou nada)};
+    \node[passo] (p1) at (3.55,0)  {Atualiza o item};
+    \node[passo, text width=2.0cm] (p2) at (6.15,0) {Recalcula as linhas vinculadas};
+    \node[passo, text width=2.1cm] (p3) at (8.9,0)  {Recalcula custo direto, BDI e preço final};
+    \node[passo] (p4) at (11.65,0) {Recalcula indicadores e curva};
+
+    % Desfecho
+    \node[decisao] (ok) at (11.65,-2.6) {Concluída sem erros?};
+    \node[passo, very thick, fill=gray!30, text width=2.4cm] (conf) at (7.9,-2.6)
+        {{\bfseries Confirma}\\ visões do engenheiro e do cliente atualizadas};
+    \node[passo, dashed, fill=white, text width=1.6cm] (desf) at (14.9,-2.6)
+        {{\bfseries Desfaz}\\ sem efeito};
+
+    % Fluxo
+    \draw[fluxo] (cor) -- (p1);
+    \draw[fluxo] (p1) -- (p2);
+    \draw[fluxo] (p2) -- (p3);
+    \draw[fluxo] (p3) -- (p4);
+    \draw[fluxo] (p4) -- (ok);
+    \draw[fluxo] (ok) -- node[rotulo, above] {sim} (conf);
+    \draw[fluxo] (ok) -- node[rotulo, above] {não} (desf);
+\end{tikzpicture}

@@ -1,0 +1,713 @@
+\chapter{Desenvolvimento}\label{cap:Desenvolvimento}
+
+Este capítulo apresenta o sistema proposto: a visão geral do produto, o
+escopo e os requisitos, a modelagem, os protótipos das interfaces e o
+cronograma de execução; a implementação e a avaliação serão apresentadas
+no Trabalho de Conclusão de Curso II.
+
+\section{Visão geral do sistema}
+\label{cap:visao-geral}
+O sistema proposto é uma aplicação web de código aberto destinada à orçamentação e ao acompanhamento de obras de pequeno e médio porte, organizada em torno da base de referência de custos SINAPI, delimitada, nesta versão, às referências do Paraná (PR), e do vínculo entre os quantitativos do projeto e as linhas do orçamento. O vínculo é a característica central do produto: quando um quantitativo é corrigido ou uma cotação se altera, os efeitos se propagam ao orçamento e aos indicadores da obra, sem retrabalho manual de planilhas.
+
+O sistema atende três perfis de usuário, cada um com uma visão própria sobre a mesma base de dados. O engenheiro responsável acessa, em desktop, as funções completas: importação da base SINAPI, cadastro da estrutura da obra, orçamentação e acompanhamento de indicadores de prazo e de custo,
+incluindo a curva de desempenho planejado por realizado. O perfil do canteiro acessa, em dispositivos móveis, uma interface reduzida ao apontamento do avanço físico dos itens de obra, acompanhado opcionalmente de foto do serviço executado; cada apontamento só alimenta os indicadores e o portal depois de aprovado pelo engenheiro. O cliente da obra acessa um portal em linguagem sem jargão técnico, com cronograma, orçamento e andamento em tempo quase real; os indicadores técnicos permanecem restritos à visão do engenheiro. O Quadro~\ref{quad:modulos-visoes} resume os módulos funcionais e os perfis que os alcançam.
+
+\begin{tabframed}[htbp]
+\caption{Módulos do sistema e perfis de acesso}
+\label{quad:modulos-visoes}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|l|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Módulo}} & \multicolumn{1}{c|}{\textbf{Perfis}} & \multicolumn{1}{c|}{\textbf{Capacidade essencial}} \\ \hline
+Importação SINAPI & Engenheiro & Carga da base de custos em planilhas oficiais \\ \hline
+Estrutura da obra & Engenheiro & Cadastro da hierarquia obra, pavimento, etapa e item \\ \hline
+Orçamentação & Engenheiro & Composição do orçamento com a base SINAPI e o BDI \\ \hline
+Apontamento de avanço & Canteiro & Registro do avanço físico dos itens, com foto \\ \hline
+Aprovação de apontamentos & Engenheiro & Validação do avanço antes de seu efeito \\ \hline
+Indicadores e curvas & Engenheiro & Desempenho de prazo e de custo da obra \\ \hline
+Portal de acompanhamento & Cliente & Consulta de cronograma, orçamento e andamento \\ \hline
+\end{tabular}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Módulos do sistema e perfis de acesso}
+\end{tabframed}
+\FloatBarrier
+
+A disposição apresentada no Quadro~\ref{quad:modulos-visoes} materializa a segregação de responsabilidades arquitetada para o sistema. Ao concentrar a carga cognitiva e as permissões de cálculo na visão do engenheiro, garante-se que a interface de canteiro permaneça focada estritamente na entrada de dados operacionais, cuja validação cabe ao engenheiro, e que o portal do cliente ofereça apenas a abstração necessária para o acompanhamento. Essa divisão mitiga o risco de corrupção dos dados estruturais da obra e blinda o cliente final da complexidade técnica do orçamento.
+
+\FloatBarrier
+
+\section{Escopo e requisitos}
+Esta seção detalha o escopo do produto e seus requisitos. Parte da delimitação do escopo e segue com o \textit{backlog} priorizado, que organiza as capacidades por ordem de construção e materializa o recorte da versão mínima; em seguida, apresenta os requisitos funcionais, na forma de histórias de usuário por perfil, e os requisitos não funcionais, com seus critérios de verificação.
+
+\subsection{Escopo do produto}
+O escopo do produto é a versão mínima viável apresentada na visão geral do sistema: orçamentação e acompanhamento de obras de pequeno e médio porte sobre a base SINAPI, delimitada às referências do Paraná, tendo como característica central o vínculo entre quantitativos de projeto e orçamento e oferecendo três visões sobre a mesma base de dados: engenheiro, canteiro e cliente. A versão compreende a importação da base de custos; o cadastro da estrutura da obra; a importação dos quantitativos de projeto (estruturais e complementares) e o lançamento dos arquitetônicos em planilha padronizada; a orçamentação, com cotação de insumos e composição do BDI; o vínculo entre quantitativos e orçamento, com propagação das correções; o apontamento do avanço físico, com foto opcional e aprovação pelo engenheiro; os indicadores de prazo e custo; e o portal de acompanhamento.
+
+Ficam fora do escopo desta versão a aquisição de materiais, o controle de estoque e o apontamento de mão de obra, possíveis extensões futuras do produto, bem como a implantação em produção e o uso por usuários finais. A entrega se realiza na documentação do Trabalho de Conclusão de Curso II e na publicação do código em repositório aberto, conforme o método descrito.
+
+\FloatBarrier
+
+\subsection{\textit{Backlog} do produto}
+O \textit{backlog}, lista priorizada de requisitos ou características do artefato \cite[p.~124]{PRESSMAN:2021}, organiza as capacidades do produto por ordem de construção, conforme o Quadro~\ref{quad:backlog}. A prioridade 1 reúne o mínimo viável, exercitado no estudo de caso que fundamenta a avaliação do trabalho; a prioridade 2 completa o escopo da versão sem entrar no estudo de caso; e a prioridade 3 agrega capacidades prescindíveis, executáveis somente ante eventuais sobras de prazo, sem impacto nos objetivos declarados.
+
+\begin{tabframed}[htbp]
+\caption{Backlog priorizado do produto}
+\label{quad:backlog}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|l|c|c|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Item do \textit{backlog}}} & \multicolumn{1}{c|}{\textbf{Perfil}} & \textbf{Requisitos} & \textbf{Prioridade} \\ \hline
+Importação da base SINAPI (referências do Paraná) & Engenheiro & RF01--RF02 & 1 \\ \hline
+Cadastro da estrutura da obra (obra, pavimento, etapa, item) & Engenheiro & RF03 & 1 \\ \hline
+Importação de quantitativos de projeto (extração) & Engenheiro & RF04 & 1 \\ \hline
+Lançamento do quantitativo arquitetônico (planilha) & Engenheiro & RF05 & 1 \\ \hline
+Orçamentação (base, cotações e BDI) & Engenheiro & RF06--RF07 & 1 \\ \hline
+Vínculo entre quantitativo e linhas de orçamento & Engenheiro & RF08 & 1 \\ \hline
+Correção de quantitativo com propagação & Engenheiro & RF09 & 1 \\ \hline
+Plano de etapas com datas previstas & Engenheiro & RF10 & 1 \\ \hline
+Indicadores de prazo e de custo & Engenheiro & RF11 & 1 \\ \hline
+Curva de desempenho planejado por realizado & Engenheiro & RF12 & 1 \\ \hline
+Autenticação e perfis de acesso & Sistema & RF13--RF14 & 1 \\ \hline
+Gerência de acessos à obra (canteiro e cliente) & Engenheiro & RF15 & 1 \\ \hline
+Apontamento do avanço físico (com foto opcional) & Canteiro & RF16--RF17 & 1 \\ \hline
+Consulta e retificação dos próprios apontamentos & Canteiro & RF18 & 1 \\ \hline
+Aprovação dos apontamentos do canteiro & Engenheiro & RF19 & 1 \\ \hline
+Portal de acompanhamento (modo leitura) & Cliente & RF20 & 1 \\ \hline
+Replanejamento (ajuste de datas em curso) & Engenheiro & RF21 & 2 \\ \hline
+Gestão de múltiplas obras & Engenheiro & RF22 & 2 \\ \hline
+Exportação do orçamento (dados brutos, CSV/XLSX) & Engenheiro & RF23 & 2 \\ \hline
+Notificações automatizadas de conclusão de etapa & Sistema & --- & 3 \\ \hline
+Trilha de auditoria (log de eventos) & Sistema & --- & 3 \\ \hline
+Exportação de relatórios formatados (PDF) & Engenheiro & --- & 3 \\ \hline
+Temas visuais (modo claro/escuro) & Sistema & --- & 3 \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Backlog priorizado do produto}
+\end{tabframed}
+
+\FloatBarrier
+
+A distribuição dos itens evidencia onde reside a fundação do sistema: das dezesseis capacidades de prioridade 1, doze pertencem à visão do engenheiro (importação, estrutura da obra, quantitativos, orçamentação, vínculo, indicadores e aprovação dos apontamentos), e a ordem de construção que o quadro estabelece percorre esse motor antes de alcançar as interfaces de apontamento do canteiro e de consulta do cliente. A aprovação integra a prioridade 1 porque é ela que confere fidedignidade ao dado de entrada dos indicadores: sem ela, uma quantidade lançada por engano ou sem lastro na obra alcançaria diretamente o valor agregado e o portal do cliente. As extensões que condicionaram a versão anterior da proposta (compras, estoque e apontamento de mão de obra) não figuram no quadro, pois foram excluídas desta versão na delimitação do escopo. A prioridade 3 abriga capacidades de outra natureza: pequenas e deliberadamente prescindíveis, cuja ausência não compromete a avaliação e cuja implementação só se justifica ante sobra de prazo; por isso, não recebem requisito funcional próprio.
+
+\FloatBarrier
+
+\subsection{Requisitos funcionais}
+A engenharia de requisitos estabelece a base sólida sobre a qual o projeto e a construção se apoiam \cite[p.~237]{PRESSMAN:2021}. Os requisitos funcionais detalham aqui as capacidades mostradas no \textit{backlog} em histórias de usuário: cada requisito expressa o perfil que o solicita, indicado na linha que abre cada grupo, a ação de que precisa e o valor que ela gera, seguido do critério de aceitação que o tornará verificável na avaliação. Os Quadros~\ref{quad:rf1}, \ref{quad:rf1b}, \ref{quad:rf2} e~\ref{quad:rf2b} apresentam os requisitos; a numeração acompanha o Quadro~\ref{quad:backlog}, preservando a rastreabilidade do item priorizado ao requisito e, adiante, do requisito ao caso de uso e ao teste.
+
+\begin{tabframed}[htbp]
+\caption{Requisitos funcionais: base de custos, estrutura e quantitativos}
+\label{quad:rf1}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash\hsize=1.15\hsize}X|>{\raggedright\arraybackslash\hsize=0.85\hsize}X|}
+\hline
+\textbf{ID} & \multicolumn{1}{c|}{\textbf{Nome}} & \multicolumn{1}{c|}{\textbf{Descrição}} & \multicolumn{1}{c|}{\textbf{Critério de aceitação}} \\ \hline
+\multicolumn{4}{|l|}{\textbf{COMO engenheiro}} \\ \hline
+RF01 & Importar insumos SINAPI & PRECISO importar as planilhas oficiais de insumos da base SINAPI, na referência do Paraná, PARA QUE os preços de referência estejam disponíveis no sistema. & A importação registra a data de referência e a quantidade de insumos carregada; reimportação atualiza sem duplicar. \\ \hline
+RF02 & Importar composições & PRECISO importar as composições analíticas da base PARA QUE os custos unitários dos serviços fiquem prontos ao orçamento. & Cada composição exibe insumos, coeficientes e custo unitário na data de referência. \\ \hline
+RF03 & Cadastrar estrutura da obra & PRECISO cadastrar a hierarquia obra, pavimento, etapa e item PARA QUE os quantitativos se organizem pela estrutura física do projeto. & Todo item pertence a uma etapa, esta a um pavimento, este a uma obra. \\ \hline
+RF04 & Importar extrações de projeto & PRECISO importar as planilhas de extração dos projetos (estrutural e complementares) PARA QUE os quantitativos cheguem sem redigitação. & Itens reconhecidos com tipo e quantidade; reimportação oferece atualização em vez de duplicação. \\ \hline
+RF05 & Lançar quantitativo arquitetônico & PRECISO lançar os quantitativos arquitetônicos em planilha padronizada PARA QUE paredes, vãos e revestimentos entrem no mesmo circuito dos demais projetos. & Os dados da planilha são validados quanto ao tipo e quantidade, ficando disponíveis para vínculo orçamentário. \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Requisitos funcionais: base de custos, estrutura e quantitativos}
+\end{tabframed}
+
+\FloatBarrier
+
+Os requisitos do Quadro~\ref{quad:rf1} preparam os dados sobre os quais o restante do sistema opera. A importação da base (RF01 e RF02) disponibiliza os preços e as composições de referência; o cadastro da estrutura (RF03) organiza a obra em pavimentos, etapas e itens; e os quantitativos chegam a essa estrutura por dois caminhos, a importação das extrações dos projetos estrutural e complementares (RF04) e o lançamento dos arquitetônicos em planilha padronizada (RF05). Os critérios de aceitação concentram-se na integridade da entrada: a reimportação atualiza sem duplicar, todo item pertence a uma etapa e os dados lançados são validados antes de ficarem disponíveis ao orçamento.
+
+\begin{tabframed}[htbp]
+\caption{Requisitos funcionais: orçamentação e acompanhamento}
+\label{quad:rf1b}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash\hsize=1.15\hsize}X|>{\raggedright\arraybackslash\hsize=0.85\hsize}X|}
+\hline
+\textbf{ID} & \multicolumn{1}{c|}{\textbf{Nome}} & \multicolumn{1}{c|}{\textbf{Descrição}} & \multicolumn{1}{c|}{\textbf{Critério de aceitação}} \\ \hline
+\multicolumn{4}{|l|}{\textbf{COMO engenheiro}} \\ \hline
+RF06 & Orçamentar com a base & PRECISO compor o orçamento com as composições da base PARA QUE o custo direto reflita preços oficiais. & Cada linha exibe composição, quantidade e custo; totais consolidados por etapa, pavimento e obra. \\ \hline
+RF07 & Cotar insumos e compor o BDI & PRECISO substituir o preço de insumo por cotação própria e definir o BDI PARA QUE o orçamento reflita as condições reais da obra. & Insumo cotado marcado com origem e data; BDI aplicado com registro do percentual. \\ \hline
+RF08 & Vincular quantitativo ao orçamento & PRECISO vincular um item de quantitativo a uma ou mais linhas de orçamento, validando a compatibilidade entre a unidade do projeto e a unidade da base (SINAPI/cotação), PARA QUE a quantidade tenha fonte única. & Unidade incompatível é rejeitada; a quantidade vinculada nunca difere da do item. \\ \hline
+RF09 & Corrigir com propagação & PRECISO corrigir um quantitativo e ver orçamento e indicadores recalculados PARA QUE a correção não gere retrabalho manual. & Propagação transacional (completa ou sem efeito), com valores anterior e novo exibidos. \\ \hline
+RF10 & Plano de etapas & PRECISO definir as datas previstas das etapas PARA QUE o cronograma físico da obra exista. & Cada etapa exibe início e fim previstos; o cronograma completo é apresentado por obra. \\ \hline
+RF11 & Indicadores de prazo e custo & PRECISO acompanhar os indicadores de prazo e de custo pelo método do valor agregado PARA QUE desvios apareçam cedo. & Índices calculados a partir do orçamento e dos apontamentos aprovados, exibidos por etapa e por obra. \\ \hline
+RF12 & Curva de desempenho & PRECISO visualizar a curva planejado por realizado PARA QUE o andamento se compare ao plano. & A curva é recalculada a cada apontamento de avanço aprovado. \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Requisitos funcionais: orçamentação e acompanhamento}
+\end{tabframed}
+
+\FloatBarrier
+
+Sobre essa base, o Quadro~\ref{quad:rf1b} completa o ciclo do engenheiro. O orçamento se compõe sobre os itens cadastrados (RF06 e RF07) e se liga aos quantitativos pelo vínculo (RF08), cuja correção propaga os efeitos ao orçamento e aos indicadores (RF09); o plano de etapas (RF10) e os indicadores de desempenho (RF11 e RF12) fecham o ciclo, convertendo os dados de projeto em acompanhamento. Somados, os doze requisitos dos Quadros~\ref{quad:rf1} e~\ref{quad:rf1b} formam o motor de cálculo do sistema, pertencem todos à visão do engenheiro e estão dispostos na ordem do próprio fluxo de dados que percorrem.
+
+\begin{tabframed}[htbp]
+\caption{Requisitos funcionais: acesso e canteiro}
+\label{quad:rf2}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash\hsize=1.15\hsize}X|>{\raggedright\arraybackslash\hsize=0.85\hsize}X|}
+\hline
+\textbf{ID} & \multicolumn{1}{c|}{\textbf{Nome}} & \multicolumn{1}{c|}{\textbf{Descrição}} & \multicolumn{1}{c|}{\textbf{Critério de aceitação}} \\ \hline
+\multicolumn{4}{|l|}{\textbf{COMO usuário de qualquer perfil}} \\ \hline
+RF13 & Autenticar-se & PRECISO autenticar-me com minhas credenciais PARA QUE acesse somente a minha visão. & Credenciais inválidas rejeitadas; a visão apresentada corresponde ao perfil autenticado. \\ \hline
+\multicolumn{4}{|l|}{\textbf{COMO engenheiro}} \\ \hline
+RF14 & Segregar visões por perfil & PRECISO que cliente e canteiro acessem apenas suas visões PARA QUE dados técnicos e de gestão fiquem restritos a quem os usa. & O cliente opera em modo somente leitura, sem indicadores técnicos; o canteiro, restrito ao apontamento. \\ \hline
+RF15 & Gerenciar acessos à obra & PRECISO vincular usuários à obra com seu perfil PARA QUE cliente e canteiro entrem no sistema. & Vínculo usuário-obra-perfil; a remoção do vínculo revoga o acesso. \\ \hline
+\multicolumn{4}{|l|}{\textbf{COMO mestre de obras}} \\ \hline
+RF16 & Apontar avanço físico & PRECISO registrar, pelo celular e no local da obra, o avanço físico do item na sua unidade (por exemplo, metros quadrados de alvenaria executados), anexando, quando possível, foto do serviço executado, PARA QUE o engenheiro acompanhe o andamento sem visitar o canteiro. & Quantidade executada registrada com data, autor e foto opcional, na unidade do item; o registro entra como pendente e, só depois de aprovado, o sistema deriva o acumulado do item, o percentual da etapa ponderado pelo custo e o valor agregado. \\ \hline
+RF17 & Ver etapas da obra & PRECISO ver as etapas da minha obra com o acumulado de avanço e a situação dos meus apontamentos PARA QUE saiba onde apontar. & Exibidas apenas as etapas da obra vinculada, sem datas previstas nem percentuais planejados; cada apontamento indica se está pendente, aprovado ou rejeitado. \\ \hline
+RF18 & Retificar apontamentos & PRECISO consultar e corrigir meus próprios apontamentos, inclusive os rejeitados, PARA QUE erros não se propaguem aos indicadores. & Correção registrada com autor e data e submetida a nova aprovação; cada usuário altera apenas os próprios lançamentos. \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Requisitos funcionais: acesso e canteiro}
+\end{tabframed}
+
+\FloatBarrier
+
+O Quadro~\ref{quad:rf2} reúne os requisitos que levam o motor de cálculo ao canteiro. Os três primeiros tratam do acesso: a autenticação (RF13) e a segregação por perfil (RF14) asseguram que cada usuário alcance apenas a própria visão, e a gerência de acessos (RF15) permite ao engenheiro vincular o canteiro e o cliente à obra. Seguem-se a visão do canteiro (RF16 a RF18), centrada no apontamento do avanço físico, dado de entrada dos indicadores (RF11) e da curva de desempenho (RF12). Nesses requisitos, o que o perfil deixa de ver é tão relevante quanto o que vê: o canteiro não acessa datas previstas nem percentuais planejados, restrição declarada no próprio critério de aceitação, e cada registro entra como pendente, à espera da aprovação do engenheiro.
+
+\begin{tabframed}[htbp]
+\caption{Requisitos funcionais: aprovação, cliente e complementares}
+\label{quad:rf2b}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash\hsize=1.15\hsize}X|>{\raggedright\arraybackslash\hsize=0.85\hsize}X|}
+\hline
+\textbf{ID} & \multicolumn{1}{c|}{\textbf{Nome}} & \multicolumn{1}{c|}{\textbf{Descrição}} & \multicolumn{1}{c|}{\textbf{Critério de aceitação}} \\ \hline
+\multicolumn{4}{|l|}{\textbf{COMO engenheiro}} \\ \hline
+RF19 & Aprovar apontamentos & PRECISO revisar os apontamentos pendentes do canteiro, com a foto quando houver, e aprová-los ou rejeitá-los PARA QUE apenas o avanço verificado alimente os indicadores e o portal. & Apontamento pendente não altera acumulado, indicadores nem portal; a aprovação registra responsável e data; a rejeição exige motivo, visível ao autor. \\ \hline
+\multicolumn{4}{|l|}{\textbf{COMO cliente da obra}} \\ \hline
+RF20 & Portal do cliente & PRECISO consultar cronograma, orçamento e andamento em linguagem sem jargão, em modo somente leitura, PARA QUE acompanhe a obra sem intermediários. & Dados atualizados após cada apontamento aprovado; sem exposição de indicadores técnicos nem das fotos do canteiro. \\ \hline
+\multicolumn{4}{|l|}{\textbf{COMO engenheiro}} \\ \hline
+RF21 & Replanejar etapas & PRECISO ajustar as datas previstas das etapas em curso PARA QUE o plano reflita a realidade e os índices se recalculem. & Alteração de datas registrada; índices e curva recalculados sobre o novo plano. \\ \hline
+RF22 & Gerir múltiplas obras & PRECISO cadastrar e alternar entre minhas obras PARA QUE gerencie atendimentos simultâneos. & Obras listadas e segregadas; nenhum dado de uma obra aparece em outra. \\ \hline
+RF23 & Exportar orçamento & PRECISO exportar o orçamento em formato de dados brutos (CSV/XLSX) PARA QUE o documento viaje fora do sistema. & Arquivo com linhas, quantidades, preços e total, abrível em planilha comum. \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Requisitos funcionais: aprovação, cliente e complementares}
+\end{tabframed}
+
+\FloatBarrier
+
+O Quadro~\ref{quad:rf2b} fecha o circuito com o canteiro, leva os dados ao cliente e complementa a versão. Abre-o a aprovação dos apontamentos pelo engenheiro (RF19), seguida do portal do cliente (RF20), restrito à consulta. A aprovação interpõe-se entre o registro do canteiro e seus efeitos: o apontamento permanece pendente até que o engenheiro o confirme, apoiado, quando houver, na foto do serviço executado, de modo que nenhuma quantidade lançada sem lastro na obra alcance o valor agregado ou o portal. Também aqui o que o perfil deixa de ver é deliberado: o cliente não recebe indicadores técnicos nem as fotos do canteiro, restrição declarada no próprio critério de aceitação. Os três últimos (RF21 a RF23) têm prioridade 2 no \textit{backlog}: completam o escopo da versão com o replanejamento, a gestão de múltiplas obras e a exportação do orçamento, sem integrar o estudo de caso.
+
+\FloatBarrier
+
+\subsection{Requisitos não funcionais}
+Um requisito não funcional pode ser descrito como um atributo de qualidade, de desempenho, de segurança ou como uma restrição geral em um sistema \cite[p.~248]{PRESSMAN:2021}. O Quadro~\ref{quad:rnf} reúne as restrições de qualidade do sistema, distribuídas em seis categorias: usabilidade, plataforma, integridade, desempenho, portabilidade e segurança. Para cada restrição, indicam-se a categoria a que pertence e o requisito funcional ao qual se associa; as que não se vinculam a um requisito específico são globais e alcançam o sistema inteiro. Todas herdam a prioridade 1 do \textit{backlog}, por comporem o mínimo viável, e as de usabilidade antecipam os critérios com que a avaliação do trabalho medirá as interfaces.
+
+\begin{tabframed}[htbp]
+\caption{Requisitos não funcionais}
+\label{quad:rnf}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|l|c|}
+\hline
+\textbf{ID} & \multicolumn{1}{c|}{\textbf{Restrição}} & \multicolumn{1}{c|}{\textbf{Categoria}} & \textbf{Associado} \\ \hline
+RNF01 & As interfaces das três visões devem aderir a princípios de IHC, considerando usuários com diferentes níveis de familiaridade, verificadas por testes com os perfis previstos (sucesso por tarefa e escore SUS $\geq$ 68). & Usabilidade & Global \\ \hline
+RNF02 & A visão do canteiro deve ser plenamente utilizável em dispositivos móveis, sem dependência de teclado ou mouse. & Plataforma & RF16--RF18 \\ \hline
+RNF03 & O portal do cliente deve apresentar as informações em linguagem sem jargão técnico. & Usabilidade & RF20 \\ \hline
+RNF04 & A propagação de uma correção de quantitativo ao orçamento e aos indicadores deve ocorrer de forma transacional: ou completa, ou sem efeito. & Integridade & RF09 \\ \hline
+RNF05 & A importação da base SINAPI completa, na referência do Paraná, deve concluir em até 10 minutos. & Desempenho & RF01--RF02 \\ \hline
+RNF06 & O ambiente de demonstração deve executar em qualquer máquina com um único comando, por meio de contêineres. & Portabilidade & Global \\ \hline
+RNF07 & O acesso a qualquer visão exige autenticação, e as credenciais não podem ser armazenadas em texto puro no banco de dados. & Segurança & RF13--RF14 \\ \hline
+RNF08 & As fotos anexadas aos apontamentos são acessíveis apenas ao autor e aos engenheiros da obra e não são exibidas no portal do cliente. & Segurança & RF16, RF19 \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Requisitos não funcionais}
+\end{tabframed}
+
+\FloatBarrier
+
+Das oito restrições, seis se vinculam a requisitos funcionais específicos e duas são globais. A usabilidade e a segurança são as categorias com mais de uma restrição; no caso da usabilidade, isso reflete a diversidade dos perfis atendidos, do engenheiro, que opera as funções técnicas, ao cliente, que apenas acompanha a obra. O RNF01 torna essa preocupação verificável ao fixar, como critérios, a taxa de sucesso por tarefa e o escore do questionário SUS \cite{BROOKE:1996}, apoiados nos princípios de IHC \cite{BARBOSA:2010}. O RNF02 e o RNF03 particularizam o mesmo cuidado para as visões mais distantes do escritório: o canteiro, que exige uso pleno no celular, sem teclado ou mouse, e o portal do cliente, que exige linguagem sem jargão técnico.
+
+As demais restrições protegem o núcleo técnico da proposta. O RNF04 garante que a correção de um quantitativo (RF09) alcance o orçamento e os indicadores por inteiro ou não produza efeito algum, o que impede estados intermediários em que quantitativo e orçamento divirjam e preserva a fonte única da quantidade estabelecida pelo RF08. O RNF05 fixa um limite mensurável para a importação da base SINAPI, operação que antecede toda a orçamentação. O RNF07 sustenta a segregação de visões por perfil (RF13--RF14), já que essa separação só se mantém se o acesso for autenticado e as credenciais, protegidas. O RNF08 estende essa proteção às fotos do canteiro (RF16 e RF19): por retratarem o local de trabalho e, eventualmente, os próprios trabalhadores, elas servem apenas de evidência para a aprovação e não integram a visão do cliente. Por fim, o RNF06 atende à etapa de demonstração da DSRM: ao executar o ambiente com um único comando, por meio de contêineres \cite{IBM:2024docker}, permite que o artefato seja reproduzido e avaliado em outras máquinas sem configuração manual.
+
+\FloatBarrier
+
+
+\section{Modelagem}
+
+Esta seção apresenta a modelagem do sistema: os casos de uso e suas expansões, que organizam as interações dos perfis com o sistema e detalham as regras dos casos críticos; os fluxos dos processos centrais, que percorrem o caminho da importação ao orçamento; e o modelo de dados, que estrutura a hierarquia da obra, o vínculo entre quantitativos e orçamento e o plano de etapas.
+
+\subsection{Casos de uso}
+
+Os casos de uso organizam as interações dos perfis com o sistema. Pressupõem-se autenticados os três perfis: o acesso ocorre conforme o perfil (RF13--RF14), e os casos apresentados são os do mínimo viável, prioridade 1 do \textit{backlog}. A Figura~\ref{fig:casos-uso-engenheiro} apresenta a visão do engenheiro, na qual se concentram a orçamentação e o acompanhamento, da importação da base à aprovação dos apontamentos do canteiro.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Diagrama de casos de uso -- visão do engenheiro}
+    \label{fig:casos-uso-engenheiro}
+    \input{figuras/casos-de-uso/uc-engenheiro}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Diagrama de casos de uso -- visão do engenheiro}
+\end{figure}
+\FloatBarrier
+
+Os onze casos de uso da visão do engenheiro seguem a ordem do fluxo de dados descrito nos requisitos. Os quatro primeiros preparam a base de trabalho: importar a base SINAPI, cadastrar a estrutura da obra e trazer os quantitativos, seja pela importação das extrações de projeto, seja pelo lançamento dos arquitetônicos em planilha. Os três seguintes formam o núcleo da proposta: orçamentar sobre a base, com cotações e BDI; vincular cada quantitativo às linhas de orçamento; e corrigir um quantitativo com propagação aos valores que dele dependem. Elaborar o plano de etapas e consultar os indicadores e a curva convertem esses dados em acompanhamento, enquanto gerenciar acessos à obra é o caso pelo qual o engenheiro abre o sistema aos demais perfis, vinculando o mestre de obras e o cliente à obra. Aprovar os apontamentos fecha o circuito com o canteiro: é nesse caso que o engenheiro confere cada registro pendente, com a foto quando houver, e decide se o avanço informado passa a valer para os indicadores. A concentração de casos nessa visão reflete o papel do engenheiro como o único perfil que produz e altera os dados de orçamento e de planejamento e que valida o avanço físico informado.
+
+A Figura~\ref{fig:casos-uso-canteiro} apresenta a visão do canteiro: reduzida ao essencial, compõe-se do apontamento do avanço físico e da retificação dos próprios lançamentos, sem acesso a datas previstas ou indicadores.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Diagrama de casos de uso -- visão do canteiro}
+    \label{fig:casos-uso-canteiro}
+    \input{figuras/casos-de-uso/uc-canteiro}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Diagrama de casos de uso -- visão do canteiro}
+\end{figure}
+\FloatBarrier
+
+A visão do canteiro foi desenhada para o uso no local da obra, pelo celular (RNF02). Ao apontar o avanço físico, o mestre de obras consulta as etapas da obra com o acumulado já executado e registra a quantidade realizada na unidade do próprio item, podendo anexar uma foto do serviço executado; é a partir desse registro, depois de aprovado pelo engenheiro, que o sistema deriva o percentual da etapa e o valor agregado que alimentam os indicadores. A retificação permite corrigir os próprios lançamentos, inclusive os rejeitados, com registro de autor e data; a correção retorna à aprovação, e nenhum erro alcança os indicadores sem passar pelo engenheiro. A ausência de datas previstas e de percentuais planejados é deliberada: o canteiro informa o que foi executado, e a comparação com o plano permanece com o engenheiro.
+
+A Figura~\ref{fig:uc-cli} apresenta a visão do cliente, restrita à consulta do portal de acompanhamento, em modo somente leitura e em linguagem sem jargão técnico.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Diagrama de casos de uso -- visão do cliente}
+    \label{fig:uc-cli}
+    \input{figuras/casos-de-uso/uc-cliente}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Diagrama de casos de uso -- visão do cliente}
+\end{figure}
+\FloatBarrier
+
+O único caso de uso dessa visão reúne, em uma só consulta, o cronograma, o orçamento e o andamento da obra, atualizados a cada apontamento do canteiro aprovado pelo engenheiro. As restrições que o cercam, leitura apenas, nenhum indicador técnico e nenhuma foto do canteiro (RF20, RNF03 e RNF08), não são limitações da versão, mas decisões de projeto: o cliente acompanha a obra sem depender de intermediários e sem precisar de conhecimento técnico, enquanto os dados de gestão permanecem com o engenheiro.
+
+Vistas em conjunto, as três visões desenham o contorno da segregação projetada: onze casos na visão do engenheiro, dois na do canteiro e um na do cliente. A assimetria é intencional e acompanha a responsabilidade de cada perfil sobre os dados: o engenheiro produz e altera o orçamento e o planejamento e valida o avanço informado, o canteiro alimenta o sistema com o avanço executado e o cliente apenas consulta. Como as três visões operam sobre a mesma base de dados, um apontamento feito no canteiro, uma vez aprovado, se reflete, sem redigitação, nos indicadores do engenheiro e no portal do cliente.
+
+O Quadro~\ref{quad:uc} consolida os casos de uso com os requisitos funcionais associados, preservando a rastreabilidade do caso de uso ao requisito e, adiante, ao teste.
+
+\begin{tabframed}[htbp]
+\caption{Casos de uso do mínimo viável}
+\label{quad:uc}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|l|c|}
+\hline
+\textbf{ID} & \multicolumn{1}{c|}{\textbf{Caso de uso}} & \multicolumn{1}{c|}{\textbf{Ator}} & \textbf{RF} \\ \hline
+UC01 & Importar base SINAPI & Engenheiro & RF01--RF02 \\ \hline
+UC02 & Cadastrar estrutura da obra & Engenheiro & RF03 \\ \hline
+UC03 & Importar extrações de projeto & Engenheiro & RF04 \\ \hline
+UC04 & Lançar quantitativos arquitetônicos & Engenheiro & RF05 \\ \hline
+UC05 & Orçamentar (base, cotações e BDI) & Engenheiro & RF06--RF07 \\ \hline
+UC06 & Vincular quantitativo ao orçamento & Engenheiro & RF08 \\ \hline
+UC07 & Corrigir quantitativo com propagação & Engenheiro & RF09 \\ \hline
+UC08 & Elaborar plano de etapas & Engenheiro & RF10 \\ \hline
+UC09 & Consultar indicadores e curva & Engenheiro & RF11--RF12 \\ \hline
+UC10 & Gerenciar acessos à obra & Engenheiro & RF15 \\ \hline
+UC11 & Apontar avanço físico & Mestre de obras & RF16--RF17 \\ \hline
+UC12 & Retificar apontamentos & Mestre de obras & RF18 \\ \hline
+UC13 & Aprovar apontamentos & Engenheiro & RF19 \\ \hline
+UC14 & Consultar portal de acompanhamento & Cliente & RF20 \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Casos de uso do mínimo viável}
+\end{tabframed}
+
+\FloatBarrier
+
+Os catorze casos de uso, todos de prioridade 1, espelham o recorte do \textit{backlog}: nenhum caso promete o que o \textit{backlog} não priorizou, e todos os requisitos de prioridade 1 encontram um caso correspondente, à exceção da autenticação e da segregação por perfil (RF13 e RF14), pressupostas em todos os casos. A relação entre casos e requisitos nem sempre é de um para um: a orçamentação (UC05) reúne a composição sobre a base e a cotação com BDI, a consulta de desempenho (UC09) agrupa indicadores e curva, e o apontamento (UC11) inclui a consulta às etapas da obra que o orienta. É desse quadro que sairão, no TCC II, os roteiros de teste: cada caso de uso, somado aos critérios de aceitação dos requisitos a que se associa, constitui um roteiro candidato à validação.
+
+\FloatBarrier
+
+\subsection{Casos de uso expandidos}
+Os casos de uso que carregam as regras centrais do domínio são expandidos
+a seguir: a importação de extrações (Quadro~\ref{quad:uc03}), o vínculo
+entre quantitativo e orçamento (Quadro~\ref{quad:uc06}) e o apontamento do
+avanço físico, com sua aprovação pelo engenheiro (Quadro~\ref{quad:uc11}). Os demais casos seguem fluxo direto
+de cadastro, consulta ou edição, sem regras adicionais.
+
+\begin{tabframed}[htbp]
+\caption{Expansão do caso de uso UC03, Importar extrações de projeto}
+\label{quad:uc03}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Campo}} & \multicolumn{1}{c|}{\textbf{Descrição}} \\ \hline
+Ator & Engenheiro \\ \hline
+Pré-condições & Autenticado; estrutura da obra cadastrada (UC02). \\ \hline
+Fluxo principal & 1. O engenheiro seleciona a planilha de extração e informa a origem (estrutural ou instalações). \newline 2. O sistema lê a planilha, valida tipo, unidade e quantidade, e apresenta os itens reconhecidos. \newline 3. O sistema identifica os pavimentos quando a extração os distingue. \newline 4. O engenheiro confirma a alocação dos itens, em pavimento ou na obra geral, em associação por lote. \newline 5. O sistema cria os itens na hierarquia da obra. \\ \hline
+Fluxos alternativos & 2a. Itens rejeitados na validação são listados com o motivo. \newline 3a. Extração sem distinção de pavimentos: todos os itens entram não alocados, e a alocação é feita integralmente no passo 4. \newline 5a. Reimportação com itens alterados: o sistema propõe atualização dos existentes, sem duplicação. \\ \hline
+Pós-condições & Itens quantitativos disponíveis na hierarquia, aptos ao vínculo orçamentário (UC06). \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Expansão do caso de uso UC03}
+\end{tabframed}
+\FloatBarrier
+
+O fluxo conduz as origens de quantitativo por um único mecanismo
+(validação, alocação e criação na hierarquia), e a reimportação
+como atualização (passo 5a) é o que mantém o modelo fiel ao projeto: os
+dados importados nunca divergem da última extração recebida. O tipo obra
+geral e a associação por lote, no passo 4, são a resposta operacional à
+heterogeneidade real das extrações, das quais algumas distinguem
+pavimentos e outras não.
+
+\begin{tabframed}[htbp]
+\caption{Expansão do caso de uso UC06, Vincular quantitativo ao orçamento}
+\label{quad:uc06}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Campo}} & \multicolumn{1}{c|}{\textbf{Descrição}} \\ \hline
+Ator & Engenheiro \\ \hline
+Pré-condições & Autenticado; itens quantitativos na hierarquia (UC03, UC04); composições da base importadas (UC01). \\ \hline
+Fluxo principal & 1. O engenheiro seleciona um item quantitativo. \newline 2. O sistema apresenta as composições da base e os insumos cotados compatíveis com a unidade do item. \newline 3. O engenheiro seleciona a composição ou o insumo que precificará a linha. \newline 4. O sistema adota na linha a quantidade do próprio item, convertida para a unidade da composição quando a conversão estiver cadastrada. \newline 5. O sistema cria a linha de orçamento vinculada ao item. \newline 6. Os passos 2 a 5 repetem-se para quantas linhas o item alimentar. \\ \hline
+Fluxos alternativos & 2a. Unidade incompatível: o sistema não oferece a composição e rejeita a escolha, com aviso. \newline 4a. Tentativa de editar a quantidade da linha: o sistema bloqueia a edição, pois a quantidade vinculada nunca difere da do item. \\ \hline
+Pós-condições & Linha de orçamento criada e vinculada; correções posteriores do quantitativo propagam-se automaticamente (UC07). \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Expansão do caso de uso UC06}
+\end{tabframed}
+\FloatBarrier
+
+A expansão deixa as duas travas do vínculo como regras de fluxo: a
+composição incompatível nem chega a ser oferecida (passo 2a), e a
+quantidade da linha jamais diverge da do item (passo 4a): o orçamento
+não pode contar uma história diferente da que o projeto conta. É dessas
+recusas que nasce a confiabilidade da propagação: o que se corrige depois
+propaga sem ambiguidade precisamente porque nunca teve como divergir.
+
+\begin{tabframed}[htbp]
+\caption{Expansão do caso de uso UC11, Apontar avanço físico}
+\label{quad:uc11}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\footnotesize
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
+\hline
+\multicolumn{1}{|c|}{\textbf{Campo}} & \multicolumn{1}{c|}{\textbf{Descrição}} \\ \hline
+Ator & Mestre de obras; engenheiro, na aprovação (UC13) \\ \hline
+Pré-condições & Autenticado; vinculado à obra pelo engenheiro (UC10); etapas com itens vinculados. \\ \hline
+Fluxo principal & 1. O mestre abre, em dispositivo móvel, a lista de etapas da sua obra, com o acumulado de avanço, sem datas previstas nem percentuais planejados. \newline 2. Seleciona a etapa e, nela, o item a apontar. \newline 3. Informa a quantidade executada, na unidade do item, e, opcionalmente, anexa foto do serviço. \newline 4. O sistema registra o apontamento como pendente, com data e autor, e o encaminha à fila de aprovação do engenheiro. \newline 5. O engenheiro confere a quantidade e a foto, quando houver, e aprova o apontamento (UC13). \newline 6. O sistema atualiza o acumulado do item, deriva o percentual da etapa (ponderado pelo custo) e o valor agregado, e recalcula os indicadores, a curva de desempenho e o portal do cliente. \\ \hline
+Fluxos alternativos & 3a. Quantidade inválida (negativa ou que leve o acumulado, somado aos pendentes, além do quantitativo do item): o sistema rejeita o registro e, se o erro estiver em lançamento anterior, orienta a retificação pelo caso UC12. \newline 3b. Apontamento sem foto: o registro é aceito, e a fila do engenheiro sinaliza a ausência de evidência. \newline 5a. Rejeição: o engenheiro informa o motivo; o apontamento fica rejeitado, sem efeito sobre os dados, e o mestre pode retificá-lo (UC12), o que o devolve à fila. \\ \hline
+Pós-condições & Avanço aprovado e refletido na visão do engenheiro e no portal do cliente; ou apontamento rejeitado, com motivo registrado e sem efeito sobre os indicadores. \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Expansão do caso de uso UC11}
+\end{tabframed}
+\FloatBarrier
+
+O desenho do fluxo guarda uma inversão deliberada: o que o mestre informa
+é o fato que ele produz, a quantidade executada na unidade do item,
+e o percentual, que a formulação inicial do requisito lhe pedia,
+desaparece da entrada e reaparece na saída, derivado pelo sistema no
+passo 6. A tela do canteiro pede o que o canteiro sabe; o cálculo fica
+com quem tem o modelo.
+
+A aprovação (passo 5) completa essa divisão de papéis: o canteiro
+informa, mas quem responde tecnicamente pela medição é o engenheiro, e
+nenhuma quantidade alcança o valor agregado ou o portal do cliente sem a
+sua confirmação. A foto não substitui a medição; serve de evidência que
+permite conferir à distância o serviço que, de outro modo, exigiria uma
+visita à obra. Quando a evidência não basta, a rejeição com motivo
+devolve ao canteiro a correção, sem que o erro chegue aos indicadores.
+
+\subsection{Fluxos dos processos críticos}
+
+Dois processos percorrem o sistema de ponta a ponta e concentram as
+regras centrais do domínio: o caminho do quantitativo, da planilha de
+origem ao preço final, e a propagação de uma correção, com as garantias
+de integridade da transação. Os fluxos são apresentados nas
+Figuras~\ref{fig:fluxo-caminho} e~\ref{fig:fluxo-propagacao}.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Fluxo do quantitativo: do projeto à linha de orçamento}
+    \label{fig:fluxo-caminho}
+    \input{figuras/modelagem/fluxo-caminho}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Fluxo do quantitativo: do projeto à linha de orçamento}
+\end{figure}
+\FloatBarrier
+
+O desenho torna visível a convergência que sustenta o trabalho: três
+origens heterogêneas (extração estrutural, extração de instalações e
+lançamento arquitetônico) atravessam a mesma validação e a mesma
+alocação e alimentam o mesmo vínculo. A partir dali, o caminho é único
+(linha, custo direto, BDI e preço final), sem rota alternativa do
+projeto ao preço, e é essa unicidade que a correção de um quantitativo
+percorre de volta, sozinha.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Fluxo da correção de quantitativo com propagação}
+    \label{fig:fluxo-propagacao}
+    \input{figuras/modelagem/fluxo-propagacao}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Fluxo da correção de quantitativo com propagação}
+\end{figure}
+\FloatBarrier
+
+O quadro tracejado delimita a transação, e o desfecho binário, confirmar
+ou desfazer, é a forma desenhada do requisito de integridade (RNF04): a
+correção toca muitas coisas ao mesmo tempo (linhas, custos, indicadores,
+curva), e uma atualização pela metade seria pior que nenhuma. O sistema nunca deixa o orçamento e os
+indicadores contando histórias diferentes.
+
+\subsection{Modelo de dados}
+
+O modelo de dados organiza-se em torno da hierarquia da obra e do vínculo entre quantitativos e orçamento, conforme a Figura~\ref{fig:der}, em que as cardinalidades seguem a notação (mínimo, máximo). A entidade central é a etapa: ela agrupa os itens quantitativos (dimensão física), carrega as datas previstas do plano (dimensão temporal) e consolida as linhas de orçamento (dimensão financeira); é, portanto, o nó em que o circuito de retroalimentação se fecha.
+
+O sistema suporta múltiplas obras com dados segregados. O acesso é mediado pela entidade associativa \texttt{USUARIO\_OBRA}, que define o perfil de permissão (engenheiro, canteiro ou cliente) para cada contexto específico, garantindo o isolamento das informações. A senha do usuário é guardada apenas na forma de \textit{hash}, como exige o RNF07.
+
+Fisicamente, a modelagem subdivide a obra em pavimentos. O sistema admite o tipo ``obra geral'' para agrupar elementos que não pertencem a um andar específico, como fundações executadas sob todo o edifício ou instalações provisórias de canteiro. Abaixo do pavimento, a etapa agrupa o item quantitativo, que por sua vez registra a disciplina de origem do dado (extração estrutural, instalações ou arquitetônico).
+
+O núcleo da rastreabilidade do sistema opera no vínculo de um-para-muitos do item para a linha de orçamento. Um item de alvenaria de 120 m², por exemplo, pode alimentar simultaneamente uma linha de execução do serviço, cujo custo unitário provém de uma composição da base, e outra de fornecimento do material, precificada por cotação própria. Essa estrutura permite que um mesmo quantitativo propague atualizações para múltiplos custos. A linha vinculada não guarda quantidade própria: ela a obtém do item, multiplicada pelo fator de conversão quando as unidades diferem (de metros quadrados de alvenaria para milheiros de bloco, por exemplo), e o preço, da composição ou do insumo que a precifica. O vínculo com o item é opcional do lado da linha: custos sem contrapartida física direta no projeto, como taxas ou serviços gerais, são lançados como linhas avulsas da etapa, com quantidade e preço próprios, fora do alcance da propagação automática. O insumo registra a origem do preço (base ou cotação) e a sua data, as composições consomem insumos com os coeficientes definidos pela base SINAPI, e o conjunto de linhas, acrescido do BDI declarado, produz o preço final da obra.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Diagrama de entidade-relacionamento}
+    \label{fig:der}
+    \input{figuras/modelagem/der}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Diagrama de entidade-relacionamento}
+\end{figure}
+\FloatBarrier
+
+Por fim, o registro do avanço ocorre na entidade de apontamento, que vincula a quantidade executada ao item físico correspondente, registrando data e autoria na unidade original do escopo. O apontamento guarda ainda a foto opcional e a situação da aprovação (pendente, aprovado ou rejeitado), com a data da decisão, o engenheiro que a tomou e, na rejeição, o motivo; por isso, o usuário se relaciona ao apontamento duas vezes, como autor do registro e como avaliador. Apenas os apontamentos aprovados entram nos cálculos. O modelo de dados omite o armazenamento de valores derivados, como percentuais de conclusão, valor agregado ou indicadores de desempenho. O foco da arquitetura é o registro exclusivo de fatos absolutos (execução, data, responsável e custo). A partir desses apontamentos brutos, o sistema calcula dinamicamente o progresso e as curvas a cada nova consulta. Essa escolha técnica aplica na prática o princípio de retroalimentação estruturado na fundamentação teórica.
+
+\section{Prototipagem}
+
+Esta seção apresenta os protótipos das interfaces das três visões do
+sistema, elaborados a partir dos requisitos funcionais e das expansões dos
+casos de uso. Os protótipos não são implementação: esboçam, para cada
+perfil, a tela que concentra a sua razão de uso: o vínculo para o
+engenheiro, o apontamento para o canteiro e o acompanhamento para o
+cliente.
+
+A Figura~\ref{fig:prot-orcamento} apresenta a tela de orçamento na visão
+do engenheiro.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Protótipo: orçamento com vínculo visível (visão do engenheiro)}
+    \label{fig:prot-orcamento}
+    \includegraphics[width=\linewidth, height=0.7\textheight, keepaspectratio]{figuras/prototipos/prot-orcamento.png}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Protótipo: orçamento com vínculo visível}
+\end{figure}
+\FloatBarrier
+
+À esquerda da tela, a árvore da estrutura da obra reproduz a hierarquia
+do modelo de dados (obra, pavimentos, etapas e o tipo obra geral),
+e ao centro cada linha do orçamento exibe, na coluna de origem, o item,
+o pavimento e a etapa do quantitativo vinculado. Essa coluna torna
+visível a característica central do produto: o custo aponta de volta
+para o projeto que o gerou, e é essa amarração que a correção de um
+quantitativo propaga. O protótipo exercita também as regras do vínculo:
+o mesmo item de alvenaria do térreo, com 120~m\textsuperscript{2},
+alimenta duas linhas, a de assentamento, precificada pela composição
+SINAPI em metros quadrados, e a de fornecimento do bloco cerâmico,
+precificada por cotação em milheiro, cuja quantidade resulta do fator de
+conversão indicado sob o valor. Nas linhas vinculadas, o cadeado ao lado
+da quantidade sinaliza que ela é herdada do item e não pode ser editada
+na linha (UC06). As instalações provisórias de canteiro, por sua vez,
+aparecem como lançamento direto, sem vínculo e fora do alcance da
+propagação. As etapas recolhidas exibem apenas o subtotal, e o rodapé
+consolida o custo direto, o BDI declarado e o preço final da obra, o
+mesmo valor orçado que serve de referência aos indicadores.
+
+A Figura~\ref{fig:prot-indicadores} apresenta a tela de indicadores e
+curva de desempenho, na mesma visão.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Protótipo: indicadores e curva de desempenho (visão do engenheiro)}
+    \label{fig:prot-indicadores}
+    \includegraphics[width=\linewidth, height=0.7\textheight, keepaspectratio]{figuras/prototipos/prot-indicadores.png}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Protótipo: indicadores e curva de desempenho}
+\end{figure}
+\FloatBarrier
+
+A tela exibe o circuito de retroalimentação em três níveis de leitura,
+calculados pelo método do valor agregado na data de status. No topo, os
+cartões apresentam o índice de desempenho de prazo, o índice de
+desempenho de custo, o avanço físico acumulado, o término projetado e o
+custo estimado no término, cada um acompanhado de uma frase que o
+interpreta. No exemplo, o índice de prazo de 0,95 sinaliza que a obra
+produz 5\% abaixo do ritmo planejado; mantido esse ritmo, a duração
+planejada de 389 dias se estende para cerca de 409, e o término previsto
+para 26/03/2027 passa a ser projetado para 15/04/2027, com 20 dias de
+atraso. O índice de custo, de 1,02, indica que cada real gasto rende
+R\$~1,02 de serviço executado, o que projeta o custo final abaixo do
+valor orçado. Ao centro, a curva acumula, mês a mês, o valor planejado,
+o valor agregado e o custo real; a distância entre as duas primeiras
+evidencia o desvio de prazo, quantificado no quadro da data de status, e
+a projeção pontilhada estende o valor agregado no ritmo atual até o
+término projetado, tornando visível o atraso em dias. Na base, o avanço
+por etapa confronta as datas previstas com o percentual executado: a
+barra mostra o executado, a marca indica o previsto para a data, e a
+situação informa, nas etapas atrasadas, quantos dias se passaram desde o
+fim previsto. Todos
+esses valores são derivados dos apontamentos do canteiro aprovados pelo
+engenheiro, sem lançamento manual de percentuais (RF11, RF12 e RF19).
+Por isso, quando há registros pendentes, um aviso acima dos cartões
+informa quantos aguardam aprovação e quantos trazem foto, lembrando que
+os indicadores ainda não os consideram, e a aba de aprovações exibe a
+mesma contagem, levando o engenheiro à fila de revisão (UC13).
+
+A Figura~\ref{fig:prot-apontamento} apresenta as três telas do
+apontamento na visão do canteiro, em dispositivo móvel, na ordem em que
+o mestre de obras as percorre.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Protótipo: apontamento de avanço (visão do canteiro)}
+    \label{fig:prot-apontamento}
+    \includegraphics[width=\linewidth, height=0.65\textheight, keepaspectratio]{figuras/prototipos/prot-apontamento.png}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Protótipo: apontamento de avanço}
+\end{figure}
+\FloatBarrier
+
+A primeira tela lista as etapas da obra, agrupadas por pavimento, com o
+percentual já executado e a data do último registro, sem datas previstas
+e sem indicadores; as etapas concluídas ficam recolhidas, e a barra
+inferior dá acesso aos próprios registros, sinalizando os que exigem
+atenção. Ao selecionar uma etapa, a segunda tela
+apresenta os seus itens: escolhido o item, o mestre vê o acumulado até o
+dia e informa a quantidade executada na unidade do próprio item (no
+exemplo, 42~m\textsuperscript{2} de alvenaria de vedação), por meio dos
+botões de mais e menos, dos atalhos de ajuste rápido ou de digitação
+direta, adequados ao uso com uma mão no local da obra (RNF02). A tela
+indica o máximo ainda disponível no item, o que antecipa a validação do
+fluxo alternativo do UC11. Antes de registrar, o mestre pode anexar uma
+foto do serviço executado, campo opcional que serve de evidência ao
+engenheiro. A tela mostra ainda o novo acumulado, de
+61,20 para 103,20~m\textsuperscript{2}, ou 86\% do item, apenas como
+resultado, calculado pelo sistema a partir da quantidade informada e
+válido somente após a aprovação do engenheiro. Essa
+disposição materializa na interface a inversão descrita na expansão do
+UC11: o canteiro informa o fato que produz, e o cálculo permanece com o
+sistema.
+
+A terceira tela reúne os próprios registros, com a situação de cada um
+(RF17 e RF18): o apontamento do dia aparece como aguardando aprovação,
+os anteriores como aprovados, com o nome do engenheiro que os conferiu,
+e o rejeitado destaca o motivo informado, acompanhado do atalho para a
+correção, que devolve o registro à aprovação (RF19). O ícone de imagem
+indica os registros que trazem foto, e a nota ao pé da lista lembra que
+só os aprovados entram no acumulado das etapas.
+
+A Figura~\ref{fig:prot-portal} apresenta duas telas do portal do
+cliente, em dispositivo móvel: o início e o cronograma.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Protótipo: portal de acompanhamento (visão do cliente)}
+    \label{fig:prot-portal}
+    \includegraphics[width=0.85\linewidth, height=0.65\textheight, keepaspectratio]{figuras/prototipos/prot-portal.png}
+    \fonte{Autoria própria}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Protótipo: portal de acompanhamento}
+\end{figure}
+\FloatBarrier
+
+O portal reúne cronograma, orçamento e andamento em linguagem sem jargão
+técnico e em modo somente leitura (RF20 e RNF03), condição sinalizada
+no topo de cada tela. No início, o andamento aparece como percentual
+concluído, acompanhado da data da última atualização e de quem a fez;
+logo abaixo, as novidades da semana traduzem os apontamentos aprovados
+do canteiro em frases comuns (os 42~m\textsuperscript{2} registrados pelo
+mestre de obras surgem como paredes levantadas), e o orçamento se
+resume ao valor contratado, ao já executado e ao que falta executar. No
+cronograma, cada etapa recebe uma situação descritiva (concluída, em
+andamento ou próxima), em lugar de datas e índices, até a entrega das
+chaves. A própria nomenclatura se adapta ao leitor: a alvenaria do
+engenheiro aparece como paredes, a superestrutura como estrutura e a
+cobertura como telhado. Os índices de desempenho exibidos ao engenheiro
+não aparecem nessa visão, que devolve ao contratante o conhecimento do
+que acontece na sua obra sem exigir dele leitura técnica.
+
+\section{Cronograma}
+
+O trabalho se desenvolve em dois semestres letivos. O Trabalho de
+Conclusão de Curso I, no segundo semestre de 2026, compreende a
+fundamentação, a definição do problema e a especificação do sistema
+apresentadas nesta monografia, e seus marcos seguem o calendário
+divulgado pela coordenação da disciplina: a entrega da proposta, em 9 de
+setembro; a entrega do projeto ao orientador, em 4 de novembro; a versão
+para a banca, em 11 de novembro; e a defesa, entre 23 de novembro e 4 de
+dezembro de 2026. O Trabalho de Conclusão de Curso II, no primeiro
+semestre de 2027, abrange a implementação, a demonstração e a avaliação
+do artefato; como o seu calendário ainda não foi divulgado, as datas
+dessa etapa constituem uma estimativa, a ser ajustada quando os prazos
+oficiais forem conhecidos. O Quadro~\ref{quad:cronograma} distribui as
+atividades pelos meses de ambos os semestres.
+
+\begin{tabframed}[htbp]
+\caption{Cronograma de atividades}
+\label{quad:cronograma}
+\renewcommand{\arraystretch}{1.15}
+\renewcommand{\baselinestretch}{1}
+\setlength{\tabcolsep}{3pt}
+\def\cronmes{\cellcolor{gray!45}}
+\footnotesize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|*{12}{>{\centering\arraybackslash}p{0.6cm}|}}
+\hline
+\multirow{2}{*}{\textbf{Atividade}} & \multicolumn{5}{c|}{\textbf{2026 (TCC I)}} & \multicolumn{7}{c|}{\textbf{2027 (TCC II, estimativa)}} \\ \cline{2-13}
+ & Ago & Set & Out & Nov & Dez & Jan & Fev & Mar & Abr & Mai & Jun & Jul \\ \hline
+Pesquisa bibliográfica e fundamentação teórica & \cronmes & \cronmes & \cronmes & & & & & & & & & \\ \hline
+Definição do problema, objetivos e proposta & \cronmes & \cronmes & & & & & & & & & & \\ \hline
+Requisitos, modelagem e protótipos & & \cronmes & \cronmes & & & & & & & & & \\ \hline
+Entrega do projeto, seminário e defesa do TCC I & & & & \cronmes & \cronmes & & & & & & & \\ \hline
+Ajustes da banca e preparação do ambiente de desenvolvimento & & & & & \cronmes & \cronmes & & & & & & \\ \hline
+Projetos estrutural e de instalações da obra do estudo de caso e extração dos quantitativos & & & & & & \cronmes & \cronmes & & & & & \\ \hline
+Base SINAPI, estrutura da obra e quantitativos (RF01 a RF05) & & & & & & \cronmes & \cronmes & & & & & \\ \hline
+Orçamentação, vínculo e propagação (RF06 a RF09) & & & & & & & \cronmes & \cronmes & & & & \\ \hline
+Plano de etapas, indicadores e curva de desempenho (RF10 a RF12) & & & & & & & & \cronmes & \cronmes & & & \\ \hline
+Acessos, apontamento do canteiro com aprovação e portal do cliente (RF13 a RF20) & & & & & & & & & \cronmes & \cronmes & & \\ \hline
+Demonstração: execução do estudo de caso e dos cenários adversos & & & & & & & & & & \cronmes & & \\ \hline
+Avaliação: testes de usabilidade e análise dos resultados & & & & & & & & & & \cronmes & \cronmes & \\ \hline
+Redação da monografia & \cronmes & \cronmes & \cronmes & \cronmes & \cronmes & \cronmes & \cronmes & \cronmes & \cronmes & \cronmes & \cronmes & \cronmes \\ \hline
+Revisão final, defesa e entrega do TCC II & & & & & & & & & & & \cronmes & \cronmes \\ \hline
+\end{tabularx}
+\fonte{Autoria própria}
+\addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Cronograma de atividades}
+\end{tabframed}
+\FloatBarrier
+
+As quatro primeiras atividades correspondem ao TCC I e cobrem as duas
+etapas iniciais da DSRM, a identificação do problema e a definição dos
+objetivos da solução, além da especificação que abre a terceira:
+requisitos, modelagem e protótipos, apresentados neste capítulo. A
+partir de dezembro, incorporados os ajustes solicitados pela banca e
+preparado o ambiente de desenvolvimento, inicia-se o TCC II, cujo eixo é
+o projeto e o desenvolvimento do artefato. A construção segue a ordem
+do \textit{backlog} (Quadro~\ref{quad:backlog}) e do próprio fluxo de
+dados do sistema: primeiro a base de custos, a estrutura da obra e os
+quantitativos; depois o orçamento, o vínculo e a propagação, núcleo da
+proposta; em seguida o plano de etapas e os indicadores, que dependem do
+orçamento; e, por fim, as visões do canteiro e do cliente, que consomem
+o que as etapas anteriores produzem. Cada bloco ocupa cerca de dois
+meses, com um mês de sobreposição ao seguinte, de modo que os ajustes de
+um avancem em paralelo ao início do próximo. Em paralelo ao primeiro
+bloco, desenvolvem-se os projetos estrutural e de instalações do
+sobrado e as extrações de quantitativos que alimentarão o estudo de
+caso.
+
+A demonstração e a avaliação, quarta e quinta etapas da DSRM,
+concentram-se em maio e junho: o estudo de caso executa no sistema os
+três cenários adversos declarados no método, e os testes de usabilidade
+com os perfis previstos medem o sucesso por tarefa e o escore SUS
+(RNF01). A redação da monografia acompanha todo o período, registrando
+cada etapa à medida que se conclui, e a revisão final, a defesa e a
+entrega do TCC II, sexta etapa, a comunicação, encerram o cronograma em
+julho de 2027. Os itens de prioridade 2 e 3 do \textit{backlog} não
+recebem atividade própria: serão implementados apenas se houver folga
+entre os blocos, sem comprometer os prazos do mínimo viável.

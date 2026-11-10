@@ -1,0 +1,932 @@
+\chapter {MATERIAIS E MÉTODO}
+
+Este capítulo descreve os materiais e o método empregados no desenvolvimento e na avaliação do sistema proposto. Os materiais compreendem as ferramentas e tecnologias de implementação e os recursos de domínio que servem de matéria-prima ao sistema, apresentados na Seção~\ref{sec:materiais}; na sequência, expõe-se o método, que abrange as etapas de desenvolvimento, do levantamento de requisitos à implementação dos módulos, e os procedimentos de avaliação, com destaque para o estudo de caso com obra projetada e os testes de usabilidade, conduzidos segundo critérios de sucesso estabelecidos no Capítulo~\ref{cap:Desenvolvimento}.
+
+\section{Materiais}
+\label{sec:materiais}
+Os materiais do trabalho reúnem dois grupos. O primeiro são as ferramentas e tecnologias de implementação, as linguagens, \textit{frameworks} e ambientes de desenvolvimento, apresentadas no Quadro~\ref{quad:ferramentas} com a função de cada uma no projeto; a escolha privilegiou tecnologias de código aberto e aderentes à formação do curso, em coerência com os objetivos do trabalho. O segundo são os recursos de domínio sobre os quais o sistema se apoia, destacando-se a base pública de custos SINAPI, matéria-prima do módulo orçamentário, e o projeto estrutural da obra projetada para o estudo de caso.
+\begin{tabframed}[htb]
+ \caption{Ferramentas e tecnologias utilizadas no desenvolvimento do sistema}
+ \label{quad:ferramentas}
+ \renewcommand{\arraystretch}{1.5}
+ \begin{tabular}{|l|l|l|}
+ \hline
+ \multicolumn{1}{|c|}{\textbf{Tecnologia}} & \multicolumn{1}{c|}{\textbf{Categoria}} & \multicolumn{1}{c|}{\textbf{Função no projeto}} \\ \hline
+ Java & Linguagem & Desenvolvimento do \textit{backend} \\ \hline
+ Spring Boot & \textit{Framework} & API REST do sistema \\ \hline
+ Spring Data JPA & \textit{Framework} & Persistência de dados \\ \hline
+ Springdoc OpenAPI/Swagger UI & Documentação & Documentação interativa da API REST \\ \hline
+ PostgreSQL & Banco de dados & Armazenamento relacional \\ \hline
+ Apache POI & Biblioteca & Importação das planilhas SINAPI \\ \hline
+ React & \textit{Framework} & Interfaces web responsivas \\ \hline
+ TypeScript & Linguagem & Tipagem do \textit{frontend} \\ \hline
+ Vite & Ferramenta de \textit{build} & Empacotamento do \textit{frontend} \\ \hline
+ JUnit & \textit{Framework} de teste & Testes automatizados do \textit{backend} \\ \hline
+ Vitest & \textit{Framework} de teste & Testes automatizados do \textit{frontend} \\ \hline
+ Docker & Contêiner & Empacotamento e demonstração \\ \hline
+ Git/GitHub & Controle de versão & Repositório aberto (MIT) \\ \hline
+ Mermaid.live & Ferramenta de modelagem/documentação & Geração de diagramas \\ \hline
+ \end{tabular}
+ \fonte{Autoria própria}
+ \addcontentsline{loge}{tabframed}{\protect\numberline{\thetabframed}Ferramentas e tecnologias utilizadas no desenvolvimento do sistema}
+\end{tabframed}
+\FloatBarrier
+
+O Quadro~\ref{quad:ferramentas} agrupa as tecnologias segundo a camada
+do sistema em que atuam. Java, Spring Boot, Spring Data JPA e PostgreSQL
+compõem o \textit{backend} e a persistência dos dados, com o Apache POI
+responsável pela importação da base SINAPI e o Springdoc OpenAPI, com o
+Swagger UI, pela documentação da API REST; React, TypeScript e Vite
+formam o \textit{frontend}; JUnit e Vitest sustentam os testes
+automatizados de cada uma dessas camadas; e Docker, Git/GitHub e Mermaid
+apoiam, respectivamente, o empacotamento, o versionamento e a
+documentação. Cada tecnologia é detalhada nas subseções seguintes.
+
+Completam os materiais as ferramentas empregadas na produção dos
+projetos da obra do estudo de caso. A planta baixa e os cortes foram
+elaborados no AutoCAD, software de desenho de precisão em 2D (bidimensional) e 3D (tridimensional)
+\cite{AUTODESK:2026}, com os ambientes dimensionados conforme regras vigentes de arquitetura \citeonline{NEUFERT:2015}. O projeto estrutural e a
+extração de seus quantitativos serão desenvolvidos no AltoQi Eberick
+\cite{ALTOQI_EBERICK:2026}, plataforma de projeto e dimensionamento
+estrutural, e os projetos elétrico e hidrossanitário, no AltoQi Builder
+\cite{ALTOQI_BUILDER:2026}, software para projetos de instalações
+prediais, ambos na etapa de construção do estudo de caso, no Trabalho
+de Conclusão de Curso II. As planilhas de extração desses sistemas alimentarão a aplicação web; para a validação, não serão importadas as listas completas, mas uma
+amostra representativa de itens de cada disciplina. Já os quantitativos arquitetônicos, como paredes, vãos, revestimentos, esquadrias e coberturas, por não terem extração automática em projeto bidimensional, serão medidos na prancha e lançados em planilha
+padronizada, a ser importada pelo sistema. Independentemente da via de entrada, todas as origens convergem para alimentar o mesmo vínculo com o orçamento.
+
+\subsection{Java}
+Java é a linguagem de programação do \textit{backend} do sistema. Trata-se de linguagem de programação e plataforma de computação, executada pela \textit{Java Virtual Machine} (JVM), sobre a qual muitos dos serviços e aplicativos atuais são desenvolvidos \cite{ORACLE:2026java}. Sua presença na formação do curso reduz o risco técnico do projeto.
+
+\subsection{Spring Boot}
+Spring Boot é o \textit{framework} de aplicação do \textit{backend}. Trata-se de ferramenta que torna o desenvolvimento de aplicações web e microsserviços com o Spring Framework mais rápido e fácil, por meio de autoconfiguração e de uma abordagem opinativa de configuração \cite{IBM:2026springboot}. No sistema, acelera o desenvolvimento da API REST.
+
+\subsection{Spring Data JPA}
+Spring Data JPA é o módulo de persistência do \textit{backend}. Facilita a implementação de repositórios baseados na \textit{Java Persistence API} (JPA): o desenvolvedor declara as interfaces de repositório, e o Spring as implementa automaticamente \cite{SPRING:2026jpa}. No sistema, permite que as regras de vínculo entre quantitativos e orçamento fiquem expressas no modelo de objetos.
+
+\subsection{Springdoc OpenAPI e Swagger UI}
+Springdoc OpenAPI é a biblioteca de documentação da API REST do \textit{backend}. Trata-se de biblioteca Java que automatiza a geração da documentação de APIs em projetos Spring Boot, examinando a aplicação em tempo de execução para inferir a semântica da API a partir das configurações do Spring, da estrutura das classes e das anotações \cite{SPRINGDOC:2026}. A documentação gerada segue a especificação OpenAPI e é apresentada pelo Swagger UI, interface produzida automaticamente a partir dessa especificação, que permite a desenvolvedores e consumidores visualizar e interagir com os recursos da API \cite{SMARTBEAR:2026swaggerui}. No sistema, mantém a documentação dos \textit{endpoints} sincronizada com o código e permite exercitá-los, como a aprovação e a rejeição de apontamentos, antes da conclusão do \textit{frontend}; o acesso fica restrito aos ambientes de desenvolvimento e de demonstração e submetido à autenticação (RNF07).
+
+\subsection{PostgreSQL}
+PostgreSQL é o sistema gerenciador de banco de dados do projeto. Trata-se de banco de dados relacional de objetos de código aberto, compatível com o padrão \textit{Structured Query Language} (SQL) e com transações que preservam a validade dos dados mesmo em caso de falhas \cite{GOOGLE:2026postgresql}. Essa garantia é decisiva para as operações de vínculo entre quantitativos e orçamento.
+
+\subsection{Apache POI}
+Apache POI é o \textit{framework} Java empregado na leitura de planilhas. Trata-se de projeto de código aberto que possibilita a leitura e a escrita de dados em documentos do Microsoft Office, como arquivos Excel \cite{DEVMEDIA:2014poi}. No sistema, realiza a importação da base de referência de custos SINAPI, convertendo insumos e composições em registros consultáveis pelo módulo orçamentário.
+
+\subsection{React}
+React é a tecnologia de construção das interfaces do \textit{frontend}. Trata-se de biblioteca JavaScript de código aberto, criada pelo Facebook (atual Meta), usada para criar interfaces de usuário a partir de componentes, pequenas partes de código que representam porções específicas da interface \cite{NEVES:2023react}. No sistema, a mesma base de código atende à visão do engenheiro, em desktop, e à do canteiro, em dispositivos móveis.
+
+\subsection{TypeScript}
+TypeScript é a linguagem do \textit{frontend}. Trata-se de linguagem desenvolvida e mantida pela Microsoft, que introduz tipagem estática ao JavaScript: seu compilador verifica erros antes da execução e converte o código para JavaScript \cite{NEVES:2024typescript}. No sistema, a tipagem antecipa erros, tornando as interfaces mais manuteníveis.
+
+\subsection{Vite}
+Vite é a ferramenta de construção e desenvolvimento do \textit{frontend}. Ela repensou a forma de servir o código durante o desenvolvimento: em vez de empacotar toda a aplicação antes de exibi-la no navegador, serve os módulos sob demanda, o que torna a inicialização do servidor de desenvolvimento quase instantânea, independentemente do tamanho da aplicação \cite{VITE:2026}. No sistema, essa agilidade acelera a iteração sobre as interfaces.
+
+\subsection{JUnit}
+JUnit é o \textit{framework} de testes automatizados do \textit{backend}. Trata-se de uma \textit{Application Programming Interface} (API) de código aberto para a criação de testes unitários em Java, com a qual se avaliam classes e métodos para verificar se apresentam o comportamento desejado \cite{DEVMEDIA:2020junit}. No sistema, cobre as regras críticas do domínio, como as conversões de unidade, os indicadores de prazo e a composição dos Benefícios e Despesas Indiretas (BDI), dando suporte direto à validação do trabalho.
+
+\subsection{Vitest}
+Vitest é o \textit{framework} de testes automatizados do \textit{frontend}. Trata-se de um \textit{framework} de testes nativo do ecossistema Vite, criado para fazer os testes funcionarem de forma integrada às aplicações construídas com ele \cite{VITEST:2026}. No sistema, cobre os componentes React e as funções de apresentação, como o cálculo dos percentuais de avanço.
+
+\subsection{Docker}
+Docker é a plataforma de contêineres empregada no empacotamento do sistema. Trata-se de plataforma de código aberto para criar, implantar, executar e gerenciar contêineres, componentes executáveis padronizados que combinam o código da aplicação com suas bibliotecas e dependências \cite{IBM:2024docker}. Com ela, \textit{backend}, \textit{frontend} e banco de dados são distribuídos de forma isolada e reproduzível, garantindo o ambiente de demonstração do trabalho em qualquer máquina.
+
+\subsection{Git e GitHub}
+Git é o sistema de controle de versão do projeto, e o GitHub, a plataforma que hospeda o repositório remoto. O Git é um sistema de controle de versão distribuído e amplamente adotado, responsável por guardar o histórico de alterações dos arquivos; o GitHub é a plataforma de hospedagem e colaboração construída sobre ele \cite{ALURA:2025git}. No trabalho, além do versionamento, o repositório público viabiliza a publicação do sistema sob licença MIT.
+
+\subsection{Mermaid}
+Mermaid é a ferramenta empregada na produção dos diagramas da documentação. Trata-se de linguagem de \textit{script} semelhante a \textit{Markdown} (MD) para geração de diagramas a partir de texto, executada por meio de JavaScript, apresentada como alternativa de código aberto a ferramentas pesadas de diagramação \cite{MERMAID:2026}. No trabalho, produz os diagramas de casos de uso, dos fluxos críticos e do modelo de dados.
+
+\subsection{Figma}
+Figma é a ferramenta empregada na prototipagem das interfaces do sistema. Trata-se de ferramenta de design de interfaces colaborativa, que roda no navegador e ajuda a criar, testar e compartilhar designs \cite{FIGMA:2026}. No trabalho, produziu os protótipos das três visões apresentados na seção de prototipagem.
+
+\subsection{Declaração de uso de inteligência artificial generativa}
+
+Em atendimento ao disposto na Portaria CNPq nº 2.664, de 2026
+\cite{BRASIL:2026portaria}, declara-se o uso de ferramentas de Inteligência
+Artificial Generativa (IAG) na elaboração do presente trabalho, com a especificação de ferramenta, fase e finalidade. Na fase de redação deste
+documento, utilizou-se o Z.ai (modelo GLM, \textit{General Language Model}), para a revisão textual, a organização e a verificação de fontes e a redação preliminar de trechos,
+sob edição e validação integral do autor. Na fase de construção do sistema, prevista para o Trabalho de Conclusão de Curso II, será utilizado o Cursor, ambiente de desenvolvimento assistido por IAG, para a geração e a refatoração de código-fonte, sob revisão e decisão final do autor. Adicionalmente, as ferramentas Gemini (Google) e DeepSeek são empregadas de forma ocasional, para esclarecimentos pontuais durante a pesquisa, com validação integral do autor. A responsabilidade pelo conteúdo final do trabalho, inclusive quanto a eventuais imprecisões, é integralmente do autor.
+
+\section{Método}
+
+Esta seção descreve o método do trabalho em dois níveis: a metodologia
+de pesquisa, que enquadra o estudo no paradigma de \textit{Design Science
+Research} (DSR), e o processo de construção do artefato, orientado pelas
+atividades de engenharia de software.
+
+O trabalho se enquadra em DSR, que se constitui em um processo rigoroso
+de projetar artefatos para resolver problemas, avaliar o que foi
+projetado e comunicar os resultados obtidos \cite{FREITAS:2017}. Como
+estratégia metodológica, adota-se a \textit{Design Science Research
+Methodology} (DSRM), proposta para pesquisas de natureza tecnológica, cujo produto é o próprio artefato, e desenvolvida a partir de seis etapas procedurais: identificação do problema e sua motivação, definição dos objetivos para a solução, projeto e desenvolvimento, demonstração, avaliação e comunicação \cite{FREITAS:2017}, conforme ilustra a Figura~\ref{fig:dsrm}.
+
+\begin{figure}[!htbp]
+    \centering
+    \caption{Etapas da DSRM}
+    \label{fig:dsrm}
+    \input{figuras/metodologia/dsrm-etapas}
+    \fonte{Adaptado de Jappur (2014) \textit{apud} Junior \textit{et al.} (2017)}
+    \addcontentsline{loge}{figure}{\protect\numberline{\thefigure}Etapas da DSRM}
+\end{figure}
+\FloatBarrier
+
+A Figura~\ref{fig:dsrm} organiza as seis etapas em sequência vertical,
+da identificação do problema à comunicação, e indica, à esquerda, os
+quatro pontos possíveis de início da pesquisa: gerado pelo problema,
+pela solução, pelo projeto e desenvolvimento ou pelo cliente e seu
+contexto. Entre as etapas, os rótulos indicam o conhecimento que uma
+transmite à seguinte, da inferência e da teoria ao conhecimento para
+fazer, para medir e analisar e, por fim, ao conhecimento disciplinar
+comunicado. À direita, as interações dos processos representam a
+natureza iterativa do método: os resultados da avaliação retornam à
+definição dos objetivos e ao projeto do artefato. Neste trabalho, o
+início é gerado pelo problema, e as etapas são mapeadas a seguir no
+desenvolvimento do trabalho.
+
+A primeira atividade, a identificação do problema e da motivação, foi
+realizada no capítulo introdutório. O problema de gestão de obras de
+pequeno e médio porte foi caracterizado com dados setoriais, e a
+motivação decorre da trajetória do autor como engenheiro civil. A
+segunda, a definição dos objetivos da solução, corresponde à proposta
+aprovada e ao objetivo geral do trabalho: desenvolver e avaliar uma
+versão mínima viável de sistema web de código aberto para orçamentação e
+acompanhamento de obras, com o escopo fechado na versão mínima e
+delimitado à base SINAPI do Paraná.
+
+A terceira atividade, o projeto e o desenvolvimento do artefato, é
+conduzida segundo um processo iterativo de engenharia de software,
+descrito na sequência. A quarta, a demonstração, consiste no estudo de caso com obra projetada para fins de teste: um sobrado de dois pavimentos, dimensionado para exercitar o vínculo entre quantitativos e orçamento em três cenários adversos, detalhados a seguir. Sua planta baixa e cortes encontram-se elaborados e constam no Apêndice~\ref{ap:ap-obra}. A obra foi dimensionada de modo que sua execução no sistema exercite três cenários adversos, declarados antes da implementação:
+\begin{itemize}
+  \item \textbf{Cotação atrasada}: com o orçamento montado, registra-se
+  a cotação tardia de um insumo de mercado, a esquadria de alumínio sob
+  medida, e o orçamento e os indicadores devem refletir o novo preço
+  sem relançamento manual (RF07);
+  \item \textbf{Correção de quantitativo}: altera-se um quantitativo de
+  projeto, a alvenaria, de 120 para 135 m\textsuperscript{2}, e as
+  linhas vinculadas devem recalcular-se automaticamente, permanecendo
+  intactas as linhas sem vínculo (RF09);
+  \item \textbf{Unidade incomum}: importa-se um item em unidade não
+  usual, o bloco cerâmico, por milheiro, exercitando a regra de
+  compatibilidade de unidade do vínculo (RF08).
+\end{itemize}
+A quinta atividade, a avaliação, reúne os três procedimentos definidos para o trabalho, amparados nas formas de avaliação previstas na literatura de DSR \cite{FREITAS:2017}: testes automatizados das regras críticas, confrontação dos resultados do estudo de caso com critérios de sucesso registrados previamente à execução e experimento controlado de usabilidade com os perfis previstos, medindo sucesso de tarefa e usabilidade percebida (\textit{System Usability Scale}, SUS), cujo instrumento consta no Apêndice~\ref{ap:ap-sus}. A sexta e última atividade, a comunicação, concretiza-se nesta monografia e na publicação do código-fonte em repa% ============================================================================
+% Referências do TCC — consolidado para o main.bib (16/09/2026)
+% ============================================================================
+
+% ---------------------------------------------------------------------------
+% Fontes internacionais — McKinsey (4 textos; anos confirmados pelo autor)
+% ---------------------------------------------------------------------------
+@misc{MCKINSEY:2016imagining,
+  author       = {Agarwal, Rajat and Chandrasekaran, Shankar and Sridhar, Mukund},
+  title        = {Imagining construction's digital future},
+  year         = {2016},
+  howpublished = {McKinsey \& Company},
+  address      = {[S. l.]},
+  url          = {https://www.mckinsey.com/capabilities/operations/our-insights/imagining-constructions-digital-future},
+  urldate      = {2026-09-16},
+  note         = {Publicado em 24/06/2016}
+}
+
+@misc{MCKINSEY:2023startup,
+  author       = {Blanco, Jose Luis and Rockhill, David and Sanghvi, Aditya and Torres, Alberto},
+  title        = {From start-up to scale up: Accelerating growth in construction technology},
+  year         = {2023},
+  howpublished = {McKinsey \& Company},
+  address      = {[S. l.]},
+  url          = {https://www.mckinsey.com/industries/private-capital/our-insights/from-start-up-to-scale-up-accelerating-growth-in-construction-technology},
+  urldate      = {2026-09-16},
+  note         = {Publicado em 03/05/2023}
+}
+
+@misc{MCKINSEY:2026ai,
+  author       = {Ahmoye, Daniel and Sj{\"o}din, Erik and Blanco, Jose Luis},
+  title        = {How AI is reshaping the future of the AEC industry},
+  year         = {2026},
+  howpublished = {McKinsey \& Company},
+  address      = {[S. l.]},
+  url          = {https://www.mckinsey.com/industries/engineering-construction-and-building-materials/our-insights/how-ai-is-reshaping-the-future-of-the-aec-industry},
+  urldate      = {2026-09-16},
+  note         = {Publicado em 15/07/2026}
+}
+
+@misc{MCKINSEY:2024prod,
+  author       = {Mischke, Jan and Stokvis, Kevin and Vermeltfoort, Koen and Biemans, Birgit},
+  title        = {Delivering on construction productivity is no longer optional},
+  year         = {2024},
+  howpublished = {McKinsey \& Company},
+  address      = {[S. l.]},
+  url          = {https://www.mckinsey.com/capabilities/operations/our-insights/delivering-on-construction-productivity-is-no-longer-optional},
+  urldate      = {2026-09-16},
+  note         = {Publicado em 09/08/2024}
+}
+
+@article{FREITAS:2017,
+author = {Freitas Junior, Vanderlei and Ceci, Flavio and Woszezenki, Cristiane Raquel and Gonçalves, Alexandre Leopoldo},
+  title        = {Design Science Research Methodology enquanto estratégia metodológica para a pesquisa tecnológica},
+  journal      = {Revista ESPACIOS},
+  year         = {2017},
+  volume       = {38},
+  number       = {6},
+  pages        = {25},
+  address      = {Caracas},
+  issn         = {0798-1015},
+  url          = {https://www.revistaespacios.com/a17v38n06/17380625.html},
+  urldate      = {2026-09-18}
+}
+
+@book{PRESSMAN:2021,
+  author       = {Pressman, Roger S. and Maxim, Bruce R.},
+  title        = {Engenharia de software},
+  year         = {2021},
+  edition      = {9},
+  address      = {Porto Alegre},
+  publisher    = {AMGH},
+url = {https://www.academia.edu/89376481/PRESSMAN_Engenharia_de_software_Uma_Abordagem_Profissional_9a_Ed},
+urldate = {2026-09-18},
+}
+
+@book{DYERWITHEFORD:2015,
+  author       = {{Dyer-Witheford}, Nick},
+  title        = {Ciberproletariado: trabalho global no Vórtex digital},
+  originaltitle = {Cyber-Proletariat: Digital Labour in the Global Vortex},
+  year         = {2024},
+  address      = {São Paulo},
+  translator = {Melo, Dafne},
+  publisher    = {Editora Funilaria},
+}
+
+@book{ANTUNES:2009,
+  author       = {Antunes, Ricardo},
+  title        = {Os sentidos do trabalho: ensaio sobre a afirmação e a negação do trabalho},
+  year         = {2009},
+  edition      = {2},
+  address      = {São Paulo},
+  publisher    = {Boitempo},
+  isbn         = {9788585934439},
+}
+
+@incollection{ANTUNES:2020uberizacao,
+  author       = {Antunes, Ricardo},
+  title        = {Trabalho intermitente e uberização do trabalho no limiar da Indústria 4.0},
+  booktitle    = {Uberização, trabalho digital e Indústria 4.0},
+  editor       = {Antunes, Ricardo},
+  year         = {2020},
+  address      = {São Paulo},
+  publisher    = {Boitempo}
+}
+
+@incollection{FILGUEIRAS:2020plataformas,
+  author       = {Filgueiras, Vitor and Antunes, Ricardo},
+  title        = {Plataformas digitais, uberização do trabalho e regulação no capitalismo contemporâneo},
+  booktitle    = {Uberização, trabalho digital e Indústria 4.0},
+  editor       = {Antunes, Ricardo},
+  year         = {2020},
+  address      = {São Paulo},
+  publisher    = {Boitempo}
+}
+
+@book{MARX:2013,
+  author        = {Marx, Karl},
+  title         = {O capital: crítica da economia política. Livro I: o processo de produção do capital},
+  originaltitle = {Das Kapital: Kritik der politischen Ökonomie},
+  year          = {2013},
+  address       = {São Paulo},
+  publisher     = {Boitempo},
+  translator    = {Enderle, Rubens}
+}
+
+@book{VIEIRAPINTO:2005,
+  author       = {Vieira Pinto, Álvaro},
+  title        = {O conceito de tecnologia},
+  volume       = {1},
+  year         = {2005},
+  address      = {Rio de Janeiro},
+  publisher    = {Contraponto},
+}
+
+@book{BENANAV:2021,
+  author       = {Benanav, Aaron},
+  title        = {Automação e o futuro do trabalho},
+  originaltitle = {Automation and the future of work},
+  year         = {2025},
+  address      = {São Paulo},
+  publisher    = {Boitempo},
+translator = {Falavina, Renata},
+edition = {1}
+}
+
+@book{DICKENS:2015,
+  author        = {Dickens, Charles},
+  title         = {Tempos difíceis},
+  originaltitle = {Hard Times},
+  year          = {2015},
+  address       = {São Paulo},
+  publisher     = {Boitempo},
+  translator    = {{Pereira Júnior}, José Baltazar}
+}
+
+@book{BARBOSA:2010,
+  author       = {Barbosa, Simone D. J. and Silva, Bruno S. da},
+  title        = {Interação humano-computador},
+  year         = {2010},
+  address      = {Rio de Janeiro},
+  publisher    = {Campus},
+  isbn         = {9788535234183},
+}
+
+@misc{BROOKE:1996,
+  author       = {Brooke, John},
+  title        = {SUS: a ``quick and dirty'' usability scale},
+  year         = {1996},
+  howpublished = {In: Usability Evaluation in Industry},
+  address      = {London},
+  publisher    = {Taylor \& Francis},
+url = {https://digital.ahrq.gov/sites/default/files/docs/survey/systemusabilityscale%2528sus%2529_comp%255B1%255D.pdf},
+urldate = {2026-09-26}
+}
+
+@book{SILVEIRA:2004,
+  author       = {Silveira, Sérgio Amadeu da},
+  title        = {Software livre: a luta pela liberdade do conhecimento},
+  year         = {2004},
+  address      = {São Paulo},
+  publisher    = {Fundação Perseu Abramo},
+  isbn         = {85-7643-003-7},
+url = {https://fpabramo.org.br/wp-content/uploads/2013/04/software_livre.pdf},
+urldate = {2026-09-23}
+
+}
+
+@misc{ALVES:2015,
+  author       = {Alves, Bruno Fernando de Morais},
+  title        = {Metodologia para orçamentação de obras civis},
+  year         = {2015},
+  howpublished = {Monografia (Especialização em Construção Civil) --- Escola de Engenharia, Universidade Federal de Minas Gerais},
+  address      = {Belo Horizonte},
+  url          = {https://repositorio.ufmg.br/server/api/core/bitstreams/8ce33f2e-3714-4c7a-a495-f1f4a4e46e40/content},
+  urldate      = {2026-09-23},
+}
+
+@misc{SIENGE:2026,
+  author       = {{Sienge}},
+  title        = {Cronograma físico-financeiro: o que é e quais são seus benefícios para a obra?},
+  year         = {2026},
+  howpublished = {Blog Sienge},
+  address      = {[S. l.]},
+  url          = {https://sienge.com.br/blog/cronograma-fisico-financeiro/},
+  urldate      = {2026-09-23},
+}
+
+@book{NEUFERT:2015,
+  author       = {Neufert, Ernst},
+  title        = {Arte de projetar em arquitetura: um manual para o planejamento e a elaboração de projetos},
+  year         = {2022},
+  edition      = {42},
+  address      = {Porto Alegre},
+  publisher    = {Bookman},
+  translator = {Evelyn Tesche, Alexandre Salvaterra}
+}
+
+@misc{ORCAFASCIO:2021,
+  author       = {{OrçaFascio}},
+  title        = {Cronograma físico financeiro: guia técnico completo},
+  year         = {2021},
+  howpublished = {Papo de Engenheiro, OrçaFascio},
+  address      = {[S. l.]},
+  url          = {https://www.orcafascio.com/papodeengenheiro/cronograma-fisico-financeiro},
+  urldate      = {2026-09-23},
+  note         = {Publicado em 19/08/2021; autor não indicado na página}
+}
+
+@misc{NIELSEN:2000cinco,
+  author       = {Nielsen, Jakob},
+  title        = {Why You Only Need to Test with 5 Users},
+  year         = {2000},
+  howpublished = {Nielsen Norman Group},
+  address      = {[S. l.]},
+  url          = {https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/},
+  urldate      = {2026-09-24},
+}
+
+@misc{SCRUM:2020,
+  author       = {Schwaber, Ken and Sutherland, Jeff},
+  title        = {O Guia do Scrum: o guia definitivo do Scrum},
+  year         = {2020},
+  howpublished = {Scrum Guides},
+  address      = {[S. l.]},
+  url          = {https://scrumguides.org/docs/scrumguide/v2020/pt-br/scrum-guide-pt-br.html},
+  urldate      = {2026-09-24},
+  note         = {Versão 2020, em português}
+}
+
+% ---------------------------------------------------------------------------
+% Fontes nacionais — dimensão e digitalização do setor (verificadas)
+% ---------------------------------------------------------------------------
+@misc{CBIC:2025,
+  author       = {CBIC},
+  title        = {Constru{\c{c}}{\~a}o Civil cresce 4,3\% em 2024 e impulsiona economia nacional},
+  year         = {2025},
+  howpublished = {CBIC},
+  address      = {[S. l.]},
+  url          = {https://cbic.org.br/construcao-civil-cresce-43-em-2024-e-impulsiona-economia-nacional/},
+  urldate      = {2026-09-16},
+  note         = {Publica{\c{c}}{\~a}o de 07/03/2025, com dados do IBGE: PIB do setor R\$ 359,523 bi; 2,858 mi de trabalhadores formais}
+}
+
+@misc{FGVIBRE:2024,
+  author       = {Castelo, Ana Maria and Marcellini, Laura and Viana, Iuri and Silva, Hanna Carolin},
+  title        = {A digitaliza{\c{c}}{\~a}o na constru{\c{c}}{\~a}o: o uso do BIM},
+  year         = {2024},
+  howpublished = {Blog do IBRE, FGV IBRE},
+  address      = {[S. l.]},
+  url          = {https://blogdoibre.fgv.br/posts/digitalizacao-na-construcao-o-uso-do-bim},
+  urldate      = {2026-09-16},
+  note         = {Publica{\c{c}}{\~a}o de 18/04/2024. Dados dos quesitos especiais sobre BIM da Sondagem da Constru{\c{c}}{\~a}o (mar./2018: 9,2\%; mar./2024: 20,6\%)}
+}
+
+% ---------------------------------------------------------------------------
+% BIM Fórum Brasil — 2ª edição (2024): fonte dos prints (gestão, percepção, barreiras)
+% ---------------------------------------------------------------------------
+@misc{BFB:2024painel,
+  author       = {{BIM F{\'o}rum Brasil}},
+  title        = {Segunda Pesquisa Nacional sobre Digitaliza{\c{c}}{\~a}o no {\^a}mbito da Ind{\'u}stria da Constru{\c{c}}{\~a}o: painel de resultados},
+  year         = {2024},
+  howpublished = {Painel Power BI},
+  address      = {[S. l.]},
+  url          = {https://app.powerbi.com/view?r=eyJrIjoiZWNlMmI3NmUtMWRhNi00MWQ3LTg5OTAtYWU4MjMyZmEwODFiIiwidCI6IjZiYmJjNWFmLTcxZDAtNDZiNC04NGM1LTI4ODNlZjhkYWY3YiJ9},
+  urldate      = {2026-09-16},
+  note         = {Levantamento de 26/09 a 16/10/2024}
+}
+
+% ---------------------------------------------------------------------------
+% BIM Fórum Brasil — 1ª edição (2022): CONDICIONAL
+% ---------------------------------------------------------------------------
+@misc{BFB:2022painel,
+  author       = {{BIM F{\'o}rum Brasil}},
+  title        = {Primeira Pesquisa Nacional sobre Digitaliza{\c{c}}{\~a}o nas Engenharias no {\^a}mbito da Ind{\'u}stria da Constru{\c{c}}{\~a}o: painel de resultados},
+  year         = {2022},
+  howpublished = {Painel Power BI},
+  address      = {[S. l.]},
+  url          = {https://app.powerbi.com/view?r=eyJrIjoiZWNlMmI3NmUtMWRhNi00MWQ3LTg5OTAtYWU4MjMyZmEwODFiIiwidCI6IjZiYmJjNWFmLTcxZDAtNDZiNC04NGM1LTI4ODNlZjhkYWY3YiJ9&pageName=95f03a00cb02dea1da52},
+  urldate      = {2026-09-16},
+  note         = {Levantamento de 06/04 a 06/05/2022; 5.056 casos v{\'a}lidos de 5.974 respostas. Promo{\c{c}}{\~a}o BFB/CONFEA/CREA/M{\'u}tua; patroc{\'\i}nio ABDI}
+}
+
+% ---------------------------------------------------------------------------
+% Normas e fontes oficiais
+% ---------------------------------------------------------------------------
+@misc{CAIXA:2026,
+  author       = {{CAIXA}},
+  title        = {SINAPI --- Sistema Nacional de Pesquisa de Custos e {\'\i}ndices da Constru{\c{c}}{\~a}o Civil},
+  year         = {2026},
+  howpublished = {Portal da CAIXA},
+  address      = {[S. l.]},
+  url          = {https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx},
+  urldate      = {2026-09-16},
+  note         = {Base de refer{\^e}ncia de custos para obras e servi{\c{c}}os de engenharia, mantida em parceria com o IBGE}
+}
+
+@book{CAIXA:2026sinapi,
+  author       = {{CAIXA}},
+  title        = {SINAPI: metodologias e conceitos --- Sistema Nacional de Pesquisa de Custos e Índices da Construção Civil},
+  year         = {2026},
+  edition      = {11},
+  address      = {[S. l.]},
+  publisher    = {CAIXA Econômica Federal},
+  url          = {https://www.caixa.gov.br/Downloads/sinapi-metodologia/Livro_SINAPI_Metodologias_Conceitos.pdf},
+  urldate      = {2026-09-23},
+  note         = {11ª edição, 2026; 114 págs.}
+}
+
+@book{CAIXA:2026calculos,
+  author       = {{CAIXA}},
+  title        = {SINAPI: cálculos e parâmetros --- Sistema Nacional de Pesquisa de Custos e Índices da Construção Civil},
+  year         = {2026},
+  edition      = {8},
+  address      = {[S. l.]},
+  publisher    = {CAIXA Econômica Federal},
+  url          = {https://www.caixa.gov.br/Downloads/sinapi-metodologia/Livro_SINAPI_Calculos_Parametros.pdf},
+  urldate      = {2026-09-23},
+  note         = {8ª edição, atualizada em fevereiro de 2026; 144 págs.}
+}
+
+@misc{BRASIL:2013,
+  author       = {{Brasil}},
+  title        = {Decreto n{\textdegree} 7.983, de 13 de abril de 2013},
+  year         = {2013},
+  howpublished = {Di{\'a}rio Oficial da Uni{\~a}o},
+  address      = {Bras{\'\i}lia},
+  note         = {Disp{\~o}e sobre os sistemas oficiais de custos na elabora{\c{c}}{\~a}o de or{\c{c}}amentos de refer{\^e}ncia de obras p{\'u}blicas. COMPLETAR: ementa oficial copiada do DOU + URL/pagina{\c{c}}{\~a}o da publica{\c{c}}{\~a}o}
+}
+
+@misc{IBGE:2024cempre,
+  author       = {{IBGE}},
+  title        = {Tabela SIDRA 9582 --- Empresas e outras organiza{\c{c}}{\~o}es, por se{\c{c}}{\~a}o de atividade (CNAE 2.0), faixas de pessoal ocupado e ano de funda{\c{c}}{\~a}o},
+  year         = {2024},
+  howpublished = {SIDRA, Estat{\'\i}sticas do Cadastro Central de Empresas (CEMPRE)},
+  address      = {Rio de Janeiro},
+  url          = {https://sidra.ibge.gov.br/tabela/9582},
+  urldate      = {2026-09-16}
+}
+
+@misc{BRASIL:2026portaria,
+  author       = {{Brasil}},
+  title        = {Portaria nº 2.664, de 2026},
+  year         = {2026},
+  howpublished = {Diário Oficial da União},
+  address      = {Brasília},
+  note         = {Art. 9º, inciso I, alínea c: uso de IAG em qualquer fase (concepção, redação, análise de dados, submissão) deve ser declarado nos textos, especificando ferramenta e finalidade. COMPLETAR: data de assinatura, seção e página do DOU}
+}
+
+% ---------------------------------------------------------------------------
+% Trabalho anterior do autor
+% ---------------------------------------------------------------------------
+@misc{SANTOS:2022,
+  author       = {Santos, Matheus Cardoso Pereira},
+  title        = {A Revolu{\c{c}}{\~a}o Industrial 4.0: a subestima{\c{c}}{\~a}o da import{\^a}ncia das TICs pela engenharia civil como fonte de improdutividade},
+  year         = {2022},
+  howpublished = {Trabalho Final de Gradua{\c{c}}{\~a}o em Engenharia Civil},
+  address      = {Pato Branco},
+  note         = {Orientador: Mauricio Pegoraro}
+}
+
+@misc{SANTOS:2026repo,
+  author       = {Santos, Matheus Cardoso Pereira},
+  title        = {TC45S: sistema web de orçamentação e acompanhamento de obras na construção civil},
+  year         = {2026},
+  howpublished = {Repositório GitHub},
+  address      = {Pato Branco},
+  url          = {https://github.com/mazeta1910/TC45S-orcamentacao-acompanhamento-obras},
+  urldate      = {2026-11-10},
+  note         = {Código-fonte sob licença MIT}
+}
+
+% ---------------------------------------------------------------------------
+% Documentação oficial das ferramentas (citadas na seção de Materiais)
+% ---------------------------------------------------------------------------
+@misc{AUTODESK:2026,
+  author       = {{Autodesk}},
+  title        = {AutoCAD},
+  year         = {2026},
+  howpublished = {Site oficial da Autodesk},
+  address      = {San Rafael},
+  url          = {https://www.autodesk.com.br/products/autocad},
+  urldate      = {2026-09-25}
+}
+
+@misc{AUTODESK:2026autocadprecos,
+  author       = {{Autodesk}},
+  title        = {AutoCAD: visão geral e preços},
+  year         = {2026},
+  howpublished = {Site oficial da Autodesk},
+  address      = {San Rafael},
+  url          = {https://www.autodesk.com/br/products/autocad/overview},
+  urldate      = {2026-11-03}
+}
+
+@misc{AUTODESK:2026revit,
+  author       = {{Autodesk}},
+  title        = {Revit: visão geral e preços},
+  year         = {2026},
+  howpublished = {Site oficial da Autodesk},
+  address      = {San Rafael},
+  url          = {https://www.autodesk.com/br/products/revit/overview},
+  urldate      = {2026-11-03}
+}
+
+@misc{ALTOQI:2026planos,
+  author       = {{AltoQi}},
+  title        = {Planos e preços: Eberick},
+  year         = {2026},
+  howpublished = {Site oficial da AltoQi},
+  address      = {Florianópolis},
+  url          = {https://www.altoqi.com.br/planos/eberick},
+  urldate      = {2026-11-03}
+}
+
+@misc{ALTOQI_EBERICK:2026,
+  author       = {{AltoQi}},
+  title        = {Eberick: software para projeto e dimensionamento estrutural},
+  year         = {2026},
+  howpublished = {Site oficial da AltoQi},
+  address      = {Florianópolis},
+  url          = {https://altoqi.com.br/eberick},
+  urldate      = {2026-09-25}
+}
+
+@misc{ALTOQI_BUILDER:2026,
+  author       = {{AltoQi}},
+  title        = {Builder: software para projetos de instalações prediais},
+  year         = {2026},
+  howpublished = {Site oficial da AltoQi},
+  address      = {Florianópolis},
+  url          = {https://altoqi.com.br/builder},
+  urldate      = {2026-09-25}
+}
+
+@misc{ORACLE:2026java,
+  author       = {{Oracle}},
+  title        = {O que é a tecnologia Java?},
+  year         = {2026},
+  howpublished = {java.com},
+  address      = {[S. l.]},
+  url          = {https://www.java.com/pt-br/download/help/whatis_java.html},
+  urldate      = {2026-09-18}
+}
+
+@misc{MERMAID:2026,
+  author       = {{Mermaid}},
+  title        = {Online FlowChart \& Diagrams Editor --- Mermaid Live Editor},
+  year         = {2026},
+  howpublished = {Mermaid Live Editor},
+  address      = {[S. l.]},
+  url          = {https://mermaid.live},
+  urldate      = {2026-09-23},
+  note         = {Versão v12.0.0; data de publicação não indicada}
+}
+
+@misc{IBM:2026springboot,
+  author       = {{IBM}},
+  title        = {O que é o Java Spring Boot?},
+  year         = {2026},
+  howpublished = {IBM Think},
+  address      = {[S. l.]},
+  url          = {https://www.ibm.com/br-pt/think/topics/java-spring-boot},
+  urldate      = {2026-09-18},
+}
+
+@misc{SPRING:2026jpa,
+  author       = {{Spring}},
+  title        = {Spring Data JPA},
+  year         = {2026},
+  howpublished = {Página oficial do projeto},
+  address      = {[S. l.]},
+  url          = {https://spring.io/projects/spring-data-jpa},
+  urldate      = {2026-09-18}
+}
+
+@misc{SPRINGDOC:2026,
+  author       = {{Springdoc}},
+  title        = {springdoc-openapi},
+  year         = {2026},
+  howpublished = {Documentação oficial do projeto},
+  address      = {[S. l.]},
+  url          = {https://springdoc.org/},
+  urldate      = {2026-11-09}
+}
+
+@misc{SMARTBEAR:2026swaggerui,
+  author       = {{SmartBear}},
+  title        = {Swagger UI},
+  year         = {2026},
+  howpublished = {Swagger},
+  address      = {[S. l.]},
+  url          = {https://swagger.io/tools/swagger-ui/},
+  urldate      = {2026-11-09}
+}
+
+@misc{GOOGLE:2026postgresql,
+  author       = {{Google}},
+  title        = {O que é PostgreSQL? Explicação sobre bancos de dados},
+  year         = {2026},
+  howpublished = {Google Cloud},
+  address      = {[S. l.]},
+  url          = {https://cloud.google.com/discover/what-is-postgresql?hl=pt-BR},
+  urldate      = {2026-09-18},
+  note         = {Data de publicação não indicada na página}
+}
+
+@misc{DEVMEDIA:2014poi,
+  author       = {{DevMedia}},
+  title        = {Apache POI: manipulando documentos em Java},
+  year         = {2014},
+  howpublished = {DevMedia},
+  address      = {[S. l.]},
+  url          = {https://www.devmedia.com.br/apache-poi-manipulando-documentos-em-java/31778},
+  urldate      = {2026-09-18},
+}
+
+@misc{NEVES:2023react,
+  author       = {Neves, Vinicios},
+  title        = {React: o que é, como funciona e um guia dessa popular ferramenta JS},
+  year         = {2023},
+  howpublished = {Alura},
+  address      = {[S. l.]},
+  url          = {https://www.alura.com.br/artigos/react-js},
+  urldate      = {2026-09-18},
+  note         = {Publicado em 16/01/2023.}
+}
+
+@misc{NEVES:2024typescript,
+  author       = {Neves, Vinicios},
+  title        = {O que é TypeScript?},
+  year         = {2024},
+  howpublished = {Alura},
+  address      = {[S. l.]},
+  url          = {https://www.alura.com.br/artigos/o-que-e-typescript},
+  urldate      = {2026-09-18},
+  note         = {Publicado em 20/03/2024}
+}
+
+@misc{VITE:2026,
+  author       = {{Vite}},
+  title        = {Why Vite?},
+  year         = {2026},
+  howpublished = {Documentação oficial},
+  address      = {[S. l.]},
+  url          = {https://vite.dev/guide/why},
+  urldate      = {2026-09-18},
+  note         = {Versão da documentação: v8.3.0; data de publicação não indicada}
+}
+
+@misc{DEVMEDIA:2020junit,
+  author       = {{DevMedia}},
+  title        = {Teste unitário com JUnit},
+  year         = {2020},
+  howpublished = {DevMedia},
+  address      = {[S. l.]},
+  url          = {https://www.devmedia.com.br/teste-unitario-com-junit/41235},
+  urldate      = {2026-09-18},
+}
+
+@misc{VITEST:2026,
+  author       = {{Vitest}},
+  title        = {Vitest},
+  year         = {2026},
+  howpublished = {Página oficial do projeto},
+  address      = {[S. l.]},
+  url          = {https://vitest.dev},
+  urldate      = {2026-09-17},
+  note         = {Versão v5.0.1; data de publicação não indicada}
+}
+
+@misc{IBM:2024docker,
+  author       = {{IBM}},
+  title        = {O que é Docker?},
+  year         = {2024},
+  howpublished = {IBM Think},
+  address      = {[S. l.]},
+  url          = {https://www.ibm.com/br-pt/think/topics/docker},
+  urldate      = {2026-09-17},
+  note         = {Publicado em 06/06/2024; conferir título exato na página}
+}
+
+@misc{ALURA:2025git,
+  author       = {{Alura}},
+  title        = {O que é Git e Github: os primeiros passos nessas ferramentas},
+  year         = {2025},
+  howpublished = {Alura},
+  address      = {[S. l.]},
+  url          = {https://www.alura.com.br/artigos/o-que-e-git-github},
+  urldate      = {2026-09-17},
+  note         = {Publicado em 16/11/2020; atualizado em 12/08/2025}
+}
+
+
+@misc{FIGMA:2026,
+  author       = {{Figma}},
+  title        = {O que é o Figma?},
+  year         = {2026},
+  howpublished = {Central de Ajuda do Figma},
+  address      = {[S. l.]},
+  url          = {https://help.figma.com/hc/pt-br/articles/14563969806359-O-que-\%C3\%A9-o-Figma},
+  urldate      = {2026-11-03},
+  note         = {COMPLETAR: data exibida na página (artigo da Central de Ajuda, atualizado periodicamente)}
+}
+
+@misc{BRASIL:1966,
+  author       = {{BRASIL}},
+  title        = {Lei nº 4.950-A, de 22 de abril de 1966: dispõe sobre a remuneração de profissionais diplomados em Engenharia, Química, Arquitetura, Agronomia e Veterinária},
+  year         = {1966},
+  howpublished = {Diário Oficial da União},
+  address      = {Brasília},
+  url          = {https://www.planalto.gov.br/ccivil_03/leis/l4950a.htm},
+  urldate      = {2026-11-10}
+}
+
+@misc{STF:2022piso,
+  author       = {{STF}},
+  title        = {STF fixa base de cálculo de pisos salariais de categorias profissionais},
+  year         = {2022},
+  howpublished = {Notícias STF},
+  address      = {Brasília},
+  url          = {https://portal.stf.jus.br/noticias/verNoticiaDetalhe.asp?idConteudo=482408},
+  urldate      = {2026-11-10},
+  note         = {Publicado em 25/02/2022; ADPFs 53, 149 e 171}
+}
+
+@misc{SENGEPR:2026smp,
+  author       = {{SENGE-PR}},
+  title        = {Salário Mínimo Profissional (SMP): valores e mudanças},
+  year         = {2026},
+  howpublished = {Senge-PR},
+  address      = {Curitiba},
+  url          = {https://www.senge-pr.org.br/juridico/salario-minimo-profissional/},
+  urldate      = {2026-11-10}
+}
+
+@misc{SINAENCO:2025cct,
+  author       = {{SINAENCO} and {SENGE-PR} and {SINDARQ-PR} and others},
+  title        = {Convenção Coletiva de Trabalho 2025/2026: empregados das empresas de arquitetura, engenharia consultiva e aerofotogrametria do Paraná},
+  year         = {2025},
+  howpublished = {Registro no Ministério do Trabalho e Emprego nº PR001556/2025},
+  address      = {Curitiba},
+  url          = {https://www.senge-pr.org.br/wp-content/uploads/2025/06/CCT-SIND-NACIONAL-EMPR-ARQUITETURA-E-ENGENHARIA-CONSULTIVA-2025-2026.pdf},
+  urldate      = {2026-11-10},
+  note         = {Vigência de 01/05/2025 a 30/04/2026; cláusula quarta, parágrafo primeiro}
+}
+
+@misc{PF:2026orcafascio,
+  author       = {{PF}},
+  title        = {Termo de Referência nº 10/2026: contratação de serviço de acesso à plataforma OrçaFascio, em modelo Software as a Service (SaaS)},
+  year         = {2026},
+  howpublished = {Processo Administrativo nº 08475.001146/2026-45},
+  address      = {Porto Velho},
+  url          = {https://www.gov.br/pf/pt-br/assuntos/licitacoes/2026/rondonia/dispensa-de-licitacao/inexigibilidade-no-13-2026-contratacao-de-servico-de-acesso-a-plataforma-orcafascio-em-modelo-software-as-a-service-saas/tr200378_000010_2026__2_.pdf},
+  urldate      = {2026-11-10}
+}
+
+@misc{MAISCONTROLE:2026planos,
+  author       = {{Mais Controle}},
+  title        = {Planos: software de gestão de obras Mais Controle},
+  year         = {2026},
+  howpublished = {Mais Controle ERP},
+  address      = {[S. l.]},
+  url          = {https://maiscontroleerp.com.br/planos/},
+  urldate      = {2026-11-10}
+}
+
+@misc{OBRAPRIMA:2026planos,
+  author       = {{Obra Prima}},
+  title        = {Planos Obra Prima},
+  year         = {2026},
+  howpublished = {Obra Prima},
+  address      = {[S. l.]},
+  url          = {https://obraprima.eng.br/planos/},
+  urldate      = {2026-11-10}
+}
+
+@misc{SIENGE:2026precos,
+  author       = {{Sienge}},
+  title        = {Preços do Sienge: plataforma sob medida para sua construtora},
+  year         = {2026},
+  howpublished = {Sienge},
+  address      = {[S. l.]},
+  url          = {https://sienge.com.br/precos-do-sienge-plataforma-sob-medida-para-sua-construtora/},
+  urldate      = {2026-11-10}
+}
+
+@misc{CONFEA:2025censo,
+  author       = {{CONFEA}},
+  title        = {Mini-Censo Confea: perfil dos profissionais do Sistema Confea/Crea},
+  year         = {2025},
+  howpublished = {Confea; Quaest},
+  address      = {Brasília},
+  url          = {https://www.confea.org.br/midias/uploads-imce/Pesquisa_Quaest_Confea_0.pdf},
+  urldate      = {2026-11-10},
+  note         = {Pesquisa com coleta de 23/09/2024 a 02/02/2025}
+}
+
+@misc{SENGERJ:2025pj,
+  author       = {{SENGE-RJ}},
+  title        = {PJTização avança sobre as engenharias na última década},
+  year         = {2025},
+  howpublished = {Senge-RJ},
+  address      = {Rio de Janeiro},
+  url          = {https://sengerj.org.br/pjtizacao-avanca-sobre-as-engenharias-na-ultima-decada/},
+  urldate      = {2026-11-10},
+  note         = {Publicado em 04/12/2025}
+}
+
+@misc{BRASIL:2025salmin,
+  author       = {{BRASIL}},
+  title        = {Decreto nº 12.797, de 23 de dezembro de 2025: regulamenta a Lei nº 14.663, de 28 de agosto de 2023, que dispõe sobre o valor do salário mínimo},
+  year         = {2025},
+  howpublished = {Presidência da República},
+  address      = {Brasília},
+  url          = {https://planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm},
+  urldate      = {2026-11-10}
+}
+
+@misc{IBGE:2025censorend,
+  author       = {{IBGE}},
+  title        = {Tabela SIDRA 10281 --- Pessoas de 14 anos ou mais de idade, ocupadas na semana de referência com rendimento de trabalho e valor do rendimento nominal mensal médio e mediano de todos os trabalhos, segundo o sexo, a cor ou raça, o nível de instrução e a condição de contribuição para instituto de previdência oficial no trabalho principal},
+  year         = {2025},
+  howpublished = {SIDRA, Censo Demográfico 2022: trabalho e rendimento (resultados preliminares da amostra)},
+  address      = {Rio de Janeiro},
+  url          = {https://sidra.ibge.gov.br/tabela/10281},
+  urldate      = {2026-11-10},
+  note         = {Extração 10/11/2026, nível superior completo, por município}
+}
+
+@misc{IBGE:2023censopop,
+  author       = {{IBGE}},
+  title        = {Tabela SIDRA 4709 --- População residente, variação absoluta e taxa de crescimento geométrico},
+  year         = {2023},
+  howpublished = {SIDRA, Censo Demográfico 2022},
+  address      = {Rio de Janeiro},
+  url          = {https://sidra.ibge.gov.br/tabela/4709},
+  urldate      = {2026-11-10},
+  note         = {Extração 10/11/2026, população residente por município}
+}

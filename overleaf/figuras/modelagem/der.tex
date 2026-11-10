@@ -1,0 +1,72 @@
+\renewcommand{\baselinestretch}{1}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\providecommand{\entidade}[2]{%
+    \begin{tabular}{l}
+        \multicolumn{1}{>{\columncolor{gray!25}}c}{\textbf{#1}} \\ \hline
+        #2
+    \end{tabular}}
+\begin{tikzpicture}[
+    font=\scriptsize,
+    ent/.style={draw, thick, fill=white, inner sep=0pt},
+    rel/.style={draw, thick},
+    card/.style={font=\tiny, inner sep=1.5pt}
+]
+    % Linha do meio: quantitativos, orçamento e plano (define a largura)
+    \node[ent, anchor=north west] (ap) at (0,0)
+        {\entidade{APONTAMENTO}{data \\ quantidade\_executada \\ foto \\ situacao \\ data\_decisao \\ motivo\_rejeicao}};
+    \node[ent, anchor=north west] (item) at ([xshift=1.2cm]ap.north east)
+        {\entidade{ITEM}{descricao \\ unidade \\ quantidade \\ origem}};
+    \node[ent, anchor=north west] (linha) at ([xshift=1.2cm]item.north east)
+        {\entidade{LINHA\_ORCAMENTO}{descricao \\ fator\_conversao \\ quantidade\_avulsa \\ preco\_avulso}};
+    \node[ent, anchor=north west] (etapa) at ([xshift=1.2cm]linha.north east)
+        {\entidade{ETAPA}{nome \\ inicio\_previsto \\ fim\_previsto}};
+
+    % Linha de cima: acesso e estrutura física, alinhada pela base
+    \node[ent, anchor=south] (usu)  at ([yshift=1.1cm]ap.north)
+        {\entidade{USUARIO}{nome \\ email \\ senha\_hash}};
+    \node[ent, anchor=south] (uo)   at ([yshift=1.1cm]item.north)
+        {\entidade{USUARIO\_OBRA}{perfil}};
+    \node[ent, anchor=south] (obra) at ([yshift=1.1cm]linha.north)
+        {\entidade{OBRA}{nome \\ bdi}};
+    \node[ent, anchor=south] (pav)  at ([yshift=1.1cm]etapa.north)
+        {\entidade{PAVIMENTO}{nome \\ tipo}};
+
+    % Linha de baixo: base de custos
+    \node[ent, anchor=north] (ic) at ([yshift=-1.3cm]linha.south)
+        {\entidade{INSUMO\_COMPOSICAO}{coeficiente}};
+    \node[ent, anchor=north east] (comp) at ([xshift=-1.2cm]ic.north west)
+        {\entidade{COMPOSICAO}{codigo\_sinapi \\ descricao \\ unidade \\ custo\_unitario \\ data\_referencia}};
+    \node[ent, anchor=north west] (ins) at ([xshift=1.2cm]ic.north east)
+        {\entidade{INSUMO}{codigo\_sinapi \\ descricao \\ unidade \\ preco \\ origem\_preco \\ data\_preco}};
+
+    \node[font=\tiny, align=left, anchor=south west] at (ap.west |- comp.south)
+        {Cardinalidade: (mínimo, máximo)\\ N: muitos};
+
+    % Horizontais: rótulo de origem acima, rótulo de destino abaixo,
+    % ambos presos à borda da entidade correspondente
+    \foreach \a/\b/\y/\ca/\cb in {
+        usu/uo/uo/{(1,1)}/{(0,N)}, uo/obra/uo/{(1,N)}/{(1,1)}, obra/pav/uo/{(1,1)}/{(1,N)},
+        ap/item/item/{(0,N)}/{(1,1)}, item/linha/item/{(0,1)}/{(0,N)}, linha/etapa/item/{(0,N)}/{(1,1)},
+        comp/ic/ic/{(1,1)}/{(1,N)}, ic/ins/ic/{(0,N)}/{(1,1)}} {
+        \draw[rel] (\a.east |- \y.center) node[card, anchor=south west] {\ca}
+            -- (\b.west |- \y.center) node[card, anchor=north east] {\cb};
+    }
+
+    % Verticais entre as linhas de cima e do meio
+    % USUARIO registra (autor) e avalia (aprova ou rejeita) o apontamento
+    \draw[rel] ([xshift=-0.5cm]usu.south) node[card, anchor=north east] {(1,1)}
+        -- node[card, anchor=east] {registra} ([xshift=-0.5cm]usu.south |- ap.north) node[card, anchor=south east] {(0,N)};
+    \draw[rel] ([xshift=0.5cm]usu.south) node[card, anchor=north west] {(0,1)}
+        -- node[card, anchor=west] {avalia} ([xshift=0.5cm]usu.south |- ap.north) node[card, anchor=south west] {(0,N)};
+    \draw[rel] (pav.south) node[card, anchor=north west] {(1,1)}
+        -- (etapa.north) node[card, anchor=south west] {(0,N)};
+    \draw[rel] ([xshift=-0.8cm]etapa.north) node[card, anchor=south east] {(1,1)}
+        -- ++(0,0.55) -| (item.north) node[card, anchor=south west] {(0,N)};
+
+    % Precificação da linha
+    \draw[rel] ([xshift=-0.6cm]linha.south) node[card, anchor=north east] {(0,N)}
+        -- ++(0,-0.55) -| (comp.north) node[card, anchor=south west] {(0,1)};
+    \draw[rel] ([xshift=0.6cm]linha.south) node[card, anchor=north west] {(0,N)}
+        -- ++(0,-0.55) -| (ins.north) node[card, anchor=south west] {(0,1)};
+\end{tikzpicture}

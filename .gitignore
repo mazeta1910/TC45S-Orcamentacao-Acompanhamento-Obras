@@ -28,6 +28,32 @@ data/uploads/
 *.sqlite3
 *.db
 
+# LaTeX (artefatos de compilação)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.loq
+*.toc
+*.out
+*.synctex.gz
+*.acn
+*.acr
+*.alg
+*.glo
+*.gls
+*.glg
+*.idx
+*.ilg
+*.ind
+*.ist
+*.nlo
+*.nls
+overleaf/main.pdf
+
 # Coverage / testes
 .coverage
 htmlcov/
