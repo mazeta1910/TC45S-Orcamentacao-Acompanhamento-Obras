@@ -1,0 +1,104 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100vh}
+body{font-family:"Segoe UI",Arial,sans-serif;background:#eef1f4;color:#1d2733;font-size:14px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:14px;background:#fff;border-bottom:1px solid #d8dee5;padding:0 18px;height:50px}
+.marca{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;color:#17594a}
+.marca .ic{width:22px;height:22px}
+.obra{display:flex;align-items:center;gap:6px;border:1px solid #d8dee5;border-radius:6px;padding:4px 9px;font-weight:600}
+.obra small{color:#66727f;font-weight:400}
+nav{display:flex;gap:2px;margin-left:10px;height:100%}
+nav a{display:flex;align-items:center;padding:0 11px;color:#4f5b67;border-bottom:2px solid transparent}
+nav a.at{color:#17594a;font-weight:600;border-color:#17594a}
+nav .bdg{margin-left:5px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#c9861a;color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center}
+.dir{margin-left:auto;display:flex;align-items:center;gap:6px}
+.bt{width:28px;height:28px;border:1px solid #d8dee5;border-radius:6px;display:grid;place-items:center;color:#4f5b67;background:#fff}
+.bt.pri{background:#17594a;border-color:#17594a;color:#fff}
+.av{width:28px;height:28px;border-radius:50%;background:#17594a;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.corpo{display:flex;min-height:calc(100vh - 50px)}
+aside{width:206px;flex:none;background:#fff;border-right:1px solid #d8dee5;padding:12px 8px}
+aside h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#66727f;display:flex;align-items:center;padding:0 6px 8px}
+aside h3 .bt{width:22px;height:22px;margin-left:auto} aside h3 .bt .ic{width:13px;height:13px}
+.no{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px;font-size:13.5px;color:#33404c}
+.no .ic{width:15px;height:15px;color:#66727f} .no .mini-ic{width:12px;height:12px}
+.raiz{font-weight:700} .pav{font-weight:600;padding-left:8px}
+.et{padding-left:44px;position:relative}
+.et::before{content:"";position:absolute;left:33px;top:50%;width:5px;height:5px;border-radius:50%;background:#b8c0c8;transform:translateY(-50%)}
+.et.sel{background:#e3f3ea;color:#17594a;font-weight:600} .et.sel::before{background:#17594a}
+main{flex:1;padding:14px 16px 0;min-width:0}
+.tit{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tit h1{font-size:19px;font-weight:700}
+.chip{font-size:12px;padding:3px 9px;border-radius:10px;background:#e8edf2;color:#33404c;font-weight:600}
+.busca{display:flex;align-items:center;gap:6px;border:1px solid #d8dee5;border-radius:6px;padding:4px 8px;background:#fff;color:#8a95a1;font-size:13px;width:180px}
+.busca .ic{width:14px;height:14px}
+.leg{display:flex;gap:16px;font-size:12.5px;color:#4f5b67;margin-bottom:8px}
+.leg span{display:flex;align-items:center;gap:5px} .leg .ic{width:14px;height:14px}
+.painel{background:#fff;border:1px solid #d8dee5;border-radius:8px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#66727f;font-weight:600;padding:7px 8px;border-bottom:1px solid #d8dee5;background:#f8fafb}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums} th.c,td.c{text-align:center}
+td{padding:6px 8px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+td small{display:block;font-size:11.5px;color:#66727f;margin-top:1px}
+.b{font-weight:700} .m{color:#66727f}
+tr.grupo td{background:#f8fafb;font-size:13px;padding:6px 8px}
+tr.grupo .g{width:13px;height:13px;color:#66727f;vertical-align:-2px;margin-right:4px}
+tr.grupo.aberto td{background:#f1f4f7}
+.cnt{font-size:12px;margin-left:4px}
+td.desc{max-width:300px}
+.tag{font-size:10.5px;font-weight:700;padding:0 5px;border-radius:3px;margin-right:4px}
+.tag.sin{background:#e3ecf7;color:#2b5797} .tag.cot{background:#fbefd9;color:#9a5b00}
+.orig{display:flex;gap:6px;align-items:flex-start}
+.orig b{font-weight:600;font-size:12.5px} .orig .elo{width:15px;height:15px;color:#17594a;margin-top:2px}
+.orig.avulsa .elo{color:#a0522d} .orig.avulsa b{color:#a0522d}
+.badge{font-size:10.5px;font-weight:700;background:#17594a;color:#fff;border-radius:8px;padding:0 6px;margin-left:5px}
+.q{display:inline-flex;align-items:center;gap:4px} .cad{width:12px;height:12px;color:#8a95a1}
+.conv{font-size:11px!important}
+tr.dest td{background:#f0f8f3} tr.dest td:first-child{box-shadow:inset 3px 0 0 #17594a}
+.kb{color:#8a95a1} .kb .ic{width:15px;height:15px}
+.rodape{display:flex;align-items:stretch;gap:0;border-top:1px solid #d8dee5;background:#f8fafb}
+.rodape div{padding:9px 16px;border-right:1px solid #e1e6eb}
+.rodape small{display:block;font-size:11.5px;color:#66727f}
+.rodape b{font-size:16px;font-variant-numeric:tabular-nums}
+.rodape .final{margin-left:auto;background:#17594a;color:#fff;border:0}
+.rodape .final small{color:#cfe6dc} .rodape .final b{font-size:19px}
+.nota{font-size:12px;color:#66727f;display:flex;align-items:center;gap:5px;padding:8px 2px 12px}
+.nota .ic{width:13px;height:13px}
+</style></head><body>
+<header>
+  <div class="marca"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>Estrutural</div>
+  <div class="obra">Sobrado Residencial <small>· Cliente: Silva</small><svg class="ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></div>
+  <nav><a>Estrutura</a><a class="at">Orçamento</a><a>Cronograma</a><a>Indicadores</a><a>Aprovações<span class="bdg">2</span></a><a>Acessos</a></nav>
+  <div class="dir"><div class="bt"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></div><div class="bt"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg></div><div class="av">MS</div></div>
+</header>
+<div class="corpo">
+<aside><h3>Estrutura da obra<span class="bt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></h3><div class="no raiz"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Sobrado Residencial</div><div class="no pav"><svg class="ic mini-ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Obra geral</div><div class="no et">Serviços preliminares</div><div class="no et">Fundação</div><div class="no et">Instalações elétricas</div><div class="no et">Instalações hidrossanitárias</div><div class="no pav"><svg class="ic mini-ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Térreo</div><div class="no et">Superestrutura</div><div class="no et sel">Alvenaria</div><div class="no et">Revestimentos</div><div class="no pav"><svg class="ic mini-ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>1º pavimento</div><div class="no et">Superestrutura</div><div class="no et">Alvenaria</div><div class="no et">Revestimentos</div><div class="no pav"><svg class="ic mini-ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Cobertura</div><div class="no et">Cobertura</div></aside>
+<main>
+  <div class="tit"><h1>Orçamento</h1><span class="chip">SINAPI PR · ref. 09/2026</span><span class="chip">BDI 24,50%</span>
+    <div class="dir"><div class="busca"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Buscar linha ou item</div>
+      <div class="bt" title="Importar quantitativos"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></div><div class="bt" title="Exportar"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div>
+      <div class="bt pri" title="Nova linha"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div></div>
+  <div class="leg"><span style="color:#17594a"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>vinculada a item do projeto</span>
+    <span style="color:#a0522d"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l1-1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7M4 4l16 16"/></svg>lançamento direto</span>
+    <span><svg class="ic cad" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>quantidade herdada do item</span></div>
+  <div class="painel">
+    <table><tr><th>Descrição e fonte do preço</th><th>Origem do quantitativo</th><th class="c">Un.</th><th class="n">Quant.</th><th class="n">Unit. (R$)</th><th class="n">Total (R$)</th><th></th></tr>
+    <tr class="grupo aberto"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg><span class="m">Obra geral ›</span> <b>Serviços preliminares</b> <span class="m cnt">2 linhas</span></td><td class="n b">14.819,00</td><td></td></tr><tr><td class="desc">Instalações provisórias de canteiro<small><span class="tag cot">Cotação</span> Construtora · 05/03/2026</small></td>
+<td><div class="orig avulsa"><svg class="ic elo" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l1-1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7M4 4l16 16"/></svg><div><b>Lançamento direto</b><small>fora da propagação</small></div></div></td><td class="c">vb</td><td class="n"><div class="q">1,00</div></td><td class="n">8.500,00</td><td class="n b">8.500,00</td>
+<td class="c"><span class="kb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></td></tr><tr><td class="desc">Locação convencional de obra com gabarito<small><span class="tag sin">SINAPI 99059</span> ref. 09/2026</small></td>
+<td><div class="orig"><svg class="ic elo" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Gabarito de locação</b><small>Obra geral › Serviços preliminares</small></div></div></td><td class="c">m</td><td class="n"><div class="q"><svg class="ic cad" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>142,00</div></td><td class="n">44,50</td><td class="n b">6.319,00</td>
+<td class="c"><span class="kb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">Obra geral ›</span> <b>Fundação</b> <span class="m cnt"></span></td><td class="n b">38.190,00</td><td></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">Obra geral ›</span> <b>Instalações elétricas</b> <span class="m cnt"></span></td><td class="n b">26.000,00</td><td></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">Obra geral ›</span> <b>Instalações hidrossanitárias</b> <span class="m cnt"></span></td><td class="n b">26.000,00</td><td></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">Térreo ›</span> <b>Superestrutura</b> <span class="m cnt"></span></td><td class="n b">46.000,00</td><td></td></tr><tr class="grupo aberto"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg><span class="m">Térreo ›</span> <b>Alvenaria</b> <span class="m cnt">3 linhas</span></td><td class="n b">12.929,52</td><td></td></tr><tr class="dest"><td class="desc">Alvenaria de vedação com blocos cerâmicos 9×19×19 cm<small><span class="tag sin">SINAPI 103328</span> ref. 09/2026</small></td>
+<td><div class="orig"><svg class="ic elo" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Alvenaria de vedação</b><span class="badge">2 linhas</span><small>Térreo › Alvenaria</small></div></div></td><td class="c">m²</td><td class="n"><div class="q"><svg class="ic cad" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>120,00</div></td><td class="n">68,40</td><td class="n b">8.208,00</td>
+<td class="c"><span class="kb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></td></tr><tr class="dest"><td class="desc">Bloco cerâmico de vedação 9×19×19 cm (fornecimento)<small><span class="tag cot">Cotação</span> Cerâmica Paraná · 12/10/2026</small></td>
+<td><div class="orig"><svg class="ic elo" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Alvenaria de vedação</b><span class="badge">2 linhas</span><small>Térreo › Alvenaria</small></div></div></td><td class="c">mil</td><td class="n"><div class="q"><svg class="ic cad" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>3,00</div><small class="conv">120,00 m² × 0,025</small></td><td class="n">1.250,00</td><td class="n b">3.750,00</td>
+<td class="c"><span class="kb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></td></tr><tr><td class="desc">Verga pré-moldada para portas e janelas<small><span class="tag sin">SINAPI 93182</span> ref. 09/2026</small></td>
+<td><div class="orig"><svg class="ic elo" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><div><b>Vergas e contravergas</b><small>Térreo › Alvenaria</small></div></div></td><td class="c">m</td><td class="n"><div class="q"><svg class="ic cad" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>18,40</div></td><td class="n">52,80</td><td class="n b">971,52</td>
+<td class="c"><span class="kb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">Térreo ›</span> <b>Revestimentos</b> <span class="m cnt"></span></td><td class="n b">64.531,48</td><td></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">1º pavimento ›</span> <b>Superestrutura</b> <span class="m cnt"></span></td><td class="n b">42.000,00</td><td></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">1º pavimento ›</span> <b>Alvenaria</b> <span class="m cnt"></span></td><td class="n b">14.000,00</td><td></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">1º pavimento ›</span> <b>Revestimentos</b> <span class="m cnt"></span></td><td class="n b">58.500,00</td><td></td></tr><tr class="grupo"><td colspan="5"><svg class="ic g" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg><span class="m">Cobertura ›</span> <b>Cobertura</b> <span class="m cnt"></span></td><td class="n b">42.570,00</td><td></td></tr></table>
+    <div class="rodape">
+      <div><small>Custo direto</small><b>R$ 385.540,00</b></div>
+      <div><small>BDI (24,50%)</small><b>R$ 94.457,30</b></div>
+      <div class="final"><small>Preço final da obra</small><b>R$ 479.997,30</b></div>
+    </div>
+  </div>
+  <div class="nota"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Ao corrigir o quantitativo de um item, todas as linhas vinculadas a ele são recalculadas em uma única transação.</div>
+</main></div></body></html>

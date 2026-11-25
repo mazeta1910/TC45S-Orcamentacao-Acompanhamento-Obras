@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sobrado — estudo volumétrico</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<script src="three.min.js"></script>
+<script>
+// ===========================================================================
+// Sobrado do estudo de caso — estudo volumétrico para a apresentação
+//
+// Medidas tiradas das pranchas (pranchas/):
+//   largura .................. 7,00 m
+//   casa ..................... 9,35 m de profundidade
+//   garagem .................. 5,50 m (7,00 x 5,50 = 38,50 m²)
+//   trecho descoberto ........ 3,00 m (7,00 x 3,00 = 21,00 m²)
+//   sacada ................... 2,87 m²
+//   pé-direito ............... 2,80 m
+//
+// A cobertura da garagem é inclinada (telha cerâmica, queda de 0,55 m em
+// 3,00 m), o que não altera a planta baixa: a área coberta continua a mesma.
+// ===========================================================================
+const LARG = 7.00;
+const PROF_CASA = 9.35;
+const PROF_GAR = 5.50;
+const PROF_TOTAL = PROF_CASA + PROF_GAR;       // 14,85
+const PROF_SUP = PROF_CASA + 2.50;             // 11,85
+const PE = 2.80;
+const LAJE = 0.30;
+const PAREDE = 0.20;
+
+const Y1 = PE + LAJE;                          // 3,10 — piso do pav. superior
+const Y2 = Y1 + PE;                            // 5,90 — coberta
+const Y_PLAT = Y2 + LAJE;                      // 6,20 — topo da platibanda
+
+const X0 = 0, X1 = LARG;
+const Z_FUNDO = 0, Z_CASA = PROF_CASA, Z_SUP = PROF_SUP, Z_FRENTE = PROF_TOTAL;
+
+const QUEDA = 0.55;                            // queda do telhado da garagem
+const Z_TELHADO = Z_FRENTE - Z_SUP;            // 3,00 m de projeção
+const COMP_TELHADO = Math.hypot(Z_TELHADO, QUEDA);
+const ANG_TELHADO = Math.atan2(QUEDA, Z_TELHADO);
+
+// ------------------------------------------------------------------ cena
+const cena = new THREE.Scene();
+const renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderizador.setSize(window.innerWidth, window.innerHeight);
+renderizador.setPixelRatio(window.devicePixelRatio);
+renderizador.shadowMap.enabled = true;
+renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
+renderizador.toneMapping = THREE.ACESFilmicToneMapping;
+renderizador.toneMappingExposure = 1.0;
+document.body.appendChild(renderizador.domElement);
+
+const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 400);
+
+// --------------------------------------------------------------- texturas
+function texturaGrama() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#7d9e63';
+  x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 22000; i++) {
+    const g = 95 + Math.random() * 70;
+    x.fillStyle = `rgba(${45 + Math.random() * 45},${g},${45 + Math.random() * 35},${0.22 + Math.random() * 0.45})`;
+    x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 1.6, 2 + Math.random() * 4);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(30, 30);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function texturaPiso() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#a9a6a0';
+  x.fillRect(0, 0, 256, 256);
+  // placas de concreto
+  const passo = 64;
+  for (let i = 0; i <= 256; i += passo) {
+    x.fillStyle = '#8e8b86';
+    x.fillRect(0, i - 1, 256, 3);
+    x.fillRect(i - 1, 0, 3, 256);
+  }
+  for (let i = 0; i < 14000; i++) {
+    const v = 150 + Math.random() * 60;
+    x.fillStyle = `rgba(${v},${v},${v - 4},${0.08 + Math.random() * 0.2})`;
+    x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2.4, 1 + Math.random() * 2.4);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(4, 4);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function texturaCalcada() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#cdc8bf';
+  x.fillRect(0, 0, 256, 256);
+  const passo = 42;
+  for (let i = 0; i <= 256; i += passo) {
+    x.fillStyle = '#b3ada3';
+    x.fillRect(0, i - 1, 256, 2.5);
+    x.fillRect(i - 1, 0, 2.5, 256);
+  }
+  for (let i = 0; i < 9000; i++) {
+    const v = 175 + Math.random() * 55;
+    x.fillStyle = `rgba(${v},${v - 3},${v - 10},${0.06 + Math.random() * 0.16})`;
+    x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(6, 2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function texturaTapete() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#b1834a';
+  x.fillRect(0, 0, 512, 256);
+  // trama de fibra
+  for (let i = 0; i < 9000; i++) {
+    x.fillStyle = `rgba(${120 + Math.random() * 80},${95 + Math.random() * 60},${50 + Math.random() * 40},${0.15 + Math.random() * 0.25})`;
+    x.fillRect(Math.random() * 512, Math.random() * 256, 2 + Math.random() * 5, 1 + Math.random() * 2);
+  }
+  // moldura
+  x.strokeStyle = '#7d5729';
+  x.lineWidth = 12;
+  x.strokeRect(10, 10, 492, 236);
+  // texto
+  x.fillStyle = '#f6ecd8';
+  x.font = 'bold 64px "Segoe UI", Arial, sans-serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText('BEM-VINDO', 256, 132);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function texturaTelha() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const x = c.getContext('2d');
+  // base cerâmica
+  x.fillStyle = '#a9503a';
+  x.fillRect(0, 0, 512, 512);
+  const coluna = 32;       // largura de uma telha
+  const fileira = 42;      // altura de uma telha
+  for (let j = 0; j < 512 / fileira + 1; j++) {
+    const y0 = j * fileira;
+    for (let i = 0; i < 512 / coluna + 1; i++) {
+      const x0 = i * coluna + (j % 2 ? coluna / 2 : 0);
+      // corpo da telha, com sombreado lateral
+      const g = x.createLinearGradient(x0, 0, x0 + coluna, 0);
+      const t = 0.82 + Math.random() * 0.3;
+      g.addColorStop(0, `rgb(${Math.round(120 * t)},${Math.round(56 * t)},${Math.round(42 * t)})`);
+      g.addColorStop(0.42, `rgb(${Math.round(188 * t)},${Math.round(96 * t)},${Math.round(70 * t)})`);
+      g.addColorStop(1, `rgb(${Math.round(138 * t)},${Math.round(64 * t)},${Math.round(46 * t)})`);
+      x.fillStyle = g;
+      x.fillRect(x0 + 1, y0 + 2, coluna - 2, fileira - 2);
+      // sombra da borda inferior de cada telha
+      x.fillStyle = 'rgba(70,30,22,0.45)';
+      x.fillRect(x0, y0 + fileira - 3, coluna, 3);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2.2, 2.4);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// --------------------------------------------------------------- materiais
+const cor = {
+  parede: 0xe9dfcd,
+  branco: 0xf8f6f1,
+  esquadria: 0x1f5f4d,
+  porta: 0x17594a,
+  laje: 0xefebe3,
+  telha: 0xb4593c,
+  cobertura: 0x76808a,
+  madeira: 0xb07a4a,
+  gradil: 0x9aa4ad,
+};
+
+const matParede = new THREE.MeshStandardMaterial({ color: cor.parede, roughness: 0.93 });
+const matBranco = new THREE.MeshStandardMaterial({ color: cor.branco, roughness: 0.9 });
+const matLaje = new THREE.MeshStandardMaterial({ color: cor.laje, roughness: 0.9 });
+const matEsquadria = new THREE.MeshStandardMaterial({ color: cor.esquadria, roughness: 0.45, metalness: 0.15 });
+const matPorta = new THREE.MeshStandardMaterial({ color: cor.porta, roughness: 0.55 });
+const matVidro = new THREE.MeshPhysicalMaterial({
+  color: 0xa8ccd8, roughness: 0.05, metalness: 0.0,
+  transparent: true, opacity: 0.62, transmission: 0.35, ior: 1.45,
+});
+const matTelha = new THREE.MeshStandardMaterial({ map: texturaTelha(), roughness: 0.85 });
+const matCobertura = new THREE.MeshStandardMaterial({ color: cor.cobertura, roughness: 0.95 });
+const matMadeira = new THREE.MeshStandardMaterial({ color: cor.madeira, roughness: 0.72 });
+const matGradil = new THREE.MeshStandardMaterial({ color: cor.gradil, roughness: 0.35, metalness: 0.7 });
+const matGrama = new THREE.MeshStandardMaterial({ map: texturaGrama(), roughness: 1.0 });
+const matPiso = new THREE.MeshStandardMaterial({ map: texturaPiso(), roughness: 0.95 });
+const matCalcada = new THREE.MeshStandardMaterial({ map: texturaCalcada(), roughness: 1.0 });
+const matMetal = new THREE.MeshStandardMaterial({ color: 0x50575d, roughness: 0.4, metalness: 0.6 });
+
+const raiz = new THREE.Group();
+cena.add(raiz);
+
+// ------------------------------------------------------------------- caixas
+function caixa(x0, x1, y0, y1, z0, z1, mat, sombra = true) {
+  // normaliza: coordenada invertida gera geometria de faces viradas (peça escura)
+  const ax = Math.min(x0, x1), bx = Math.max(x0, x1);
+  const ay = Math.min(y0, y1), by = Math.max(y0, y1);
+  const az = Math.min(z0, z1), bz = Math.max(z0, z1);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(bx - ax, by - ay, bz - az), mat);
+  m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+  m.castShadow = sombra;
+  m.receiveShadow = true;
+  raiz.add(m);
+  return m;
+}
+
+// janela em parede paralela a X (frente e fundo). z = eixo da parede
+function janelaX(x0, x1, y0, y1, z, sinal) {
+  const t = 0.055;
+  const dz = PAREDE / 2 + 0.015;
+  const v = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 - 2 * t, y1 - y0 - 2 * t), matVidro);
+  v.position.set((x0 + x1) / 2, (y0 + y1) / 2, z + sinal * 0.01);
+  if (sinal < 0) v.rotation.y = Math.PI;
+  raiz.add(v);
+  caixa(x0, x1, y0, y0 + t, z - dz, z + dz, matEsquadria);
+  caixa(x0, x1, y1 - t, y1, z - dz, z + dz, matEsquadria);
+  caixa(x0, x0 + t, y0, y1, z - dz, z + dz, matEsquadria);
+  caixa(x1 - t, x1, y0, y1, z - dz, z + dz, matEsquadria);
+  caixa((x0 + x1) / 2 - t / 2, (x0 + x1) / 2 + t / 2, y0, y1, z - dz, z + dz, matEsquadria);
+  // peitoril
+  caixa(x0 - 0.04, x1 + 0.04, y0 - 0.05, y0, z - dz - 0.03, z + dz + 0.03, matBranco);
+}
+
+// janela em parede paralela a Z (laterais). x = eixo da parede
+function janelaZ(z0, z1, y0, y1, x, sinal) {
+  const t = 0.055;
+  const dx = PAREDE / 2 + 0.015;
+  const v = new THREE.Mesh(new THREE.PlaneGeometry(z1 - z0 - 2 * t, y1 - y0 - 2 * t), matVidro);
+  v.position.set(x + sinal * 0.01, (y0 + y1) / 2, (z0 + z1) / 2);
+  v.rotation.y = sinal > 0 ? Math.PI / 2 : -Math.PI / 2;
+  raiz.add(v);
+  caixa(x - dx, x + dx, y0, y0 + t, z0, z1, matEsquadria);
+  caixa(x - dx, x + dx, y1 - t, y1, z0, z1, matEsquadria);
+  caixa(x - dx, x + dx, y0, y1, z0, z0 + t, matEsquadria);
+  caixa(x - dx, x + dx, y0, y1, z1 - t, z1, matEsquadria);
+  caixa(x - dx, x + dx, y0, y1, (z0 + z1) / 2 - t / 2, (z0 + z1) / 2 + t / 2, matEsquadria);
+  caixa(x - dx - 0.03, x + dx + 0.03, y0 - 0.05, y0, z0 - 0.04, z1 + 0.04, matBranco);
+}
+
+// parede com vãos, no plano z constante
+function paredeX(x0, x1, y0, y1, z, vaos) {
+  const t = PAREDE / 2;
+  const lista = vaos.slice().sort((a, b) => a.x0 - b.x0);
+  let c = x0;
+  for (const v of lista) {
+    if (v.x0 > c) caixa(c, v.x0, y0, y1, z - t, z + t, matParede);
+    if (v.y0 > y0) caixa(v.x0, v.x1, y0, v.y0, z - t, z + t, matParede);
+    if (v.y1 < y1) caixa(v.x0, v.x1, v.y1, y1, z - t, z + t, matParede);
+    c = v.x1;
+  }
+  if (c < x1) caixa(c, x1, y0, y1, z - t, z + t, matParede);
+}
+
+// parede com vãos, no plano x constante
+function paredeZ(z0, z1, y0, y1, x, vaos) {
+  const t = PAREDE / 2;
+  const lista = vaos.slice().sort((a, b) => a.z0 - b.z0);
+  let c = z0;
+  for (const v of lista) {
+    if (v.z0 > c) caixa(x - t, x + t, y0, y1, c, v.z0, matParede);
+    if (v.y0 > y0) caixa(x - t, x + t, y0, v.y0, v.z0, v.z1, matParede);
+    if (v.y1 < y1) caixa(x - t, x + t, v.y1, y1, v.z0, v.z1, matParede);
+    c = v.z1;
+  }
+  if (c < z1) caixa(x - t, x + t, y0, y1, c, z1, matParede);
+}
+
+// ------------------------------------------------------------ terreno e pisos
+// Sem plano "só sombra": ele deixava manchas escuras onde não havia piso.
+// A sombra é recebida pelos próprios pisos, grama e calçada.
+
+// jardim: faixas rentes à casa, passando um pouco além dos arbustos
+const FAIXA = 1.40;
+const matGramaFina = matGrama.clone();
+matGramaFina.map = texturaGrama();
+matGramaFina.map.repeat.set(5, 5);
+
+function faixaGrama(x0, x1, z0, z1) {
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), matGramaFina);
+  g.rotation.x = -Math.PI / 2;
+  g.position.set((x0 + x1) / 2, 0.0, (z0 + z1) / 2);
+  g.receiveShadow = true;
+  raiz.add(g);
+}
+
+faixaGrama(X0 - FAIXA, X0 - 0.30, Z_FUNDO - FAIXA, Z_FRENTE + 0.30);   // lateral esquerda
+faixaGrama(X1 + 0.30, X1 + FAIXA, Z_FUNDO - FAIXA, Z_FRENTE + 0.30);   // lateral direita
+faixaGrama(X0 - FAIXA, X1 + FAIXA, Z_FUNDO - FAIXA, Z_FUNDO - 0.08);   // fundo
+
+// piso único e contínuo: da frente da casa até a calçada, sem emendas
+caixa(X0 - 0.30, X1 + 0.30, -0.02, 0.03, Z_CASA - 0.02, Z_FRENTE + 0.55, matPiso);
+// calçada, na mesma cota do piso para não criar degrau
+caixa(-2.40, X1 + 2.40, -0.02, 0.03, Z_FRENTE + 0.55, Z_FRENTE + 1.85, matCalcada);
+
+// --------------------------------------------------------------------- lajes
+// piso térreo
+caixa(X0 - 0.15, X1 + 0.15, -0.12, 0.02, Z_FUNDO - 0.15, Z_CASA + 0.02, matLaje);
+// laje do pavimento superior, que cobre a parte de trás da garagem
+caixa(X0 - 0.15, X1 + 0.15, PE, Y1, Z_FUNDO - 0.15, Z_SUP + 0.02, matLaje);
+// coberta do pavimento superior
+caixa(X0 - 0.15, X1 + 0.15, Y2, Y_PLAT, Z_FUNDO - 0.15, Z_SUP + 0.15, matLaje);
+// manta da coberta, para a vista de cima não ficar branca
+caixa(X0 + 0.02, X1 - 0.02, Y_PLAT, Y_PLAT + 0.02, Z_FUNDO + 0.02, Z_SUP - 0.02, matCobertura);
+
+// ----------------------------------------------------------- térreo: paredes
+paredeX(X0, X1, 0, PE, Z_CASA, [
+  { x0: 4.45, x1: 6.05, y0: 0, y1: 2.20 },
+  { x0: 1.40, x1: 3.00, y0: 1.10, y1: 2.30 },
+]);
+caixa(4.45, 6.05, 0, 2.20, Z_CASA - 0.17, Z_CASA - 0.09, matPorta);
+caixa(4.37, 4.45, 0, 2.20, Z_CASA - 0.17, Z_CASA + 0.02, matBranco);
+caixa(6.05, 6.13, 0, 2.20, Z_CASA - 0.17, Z_CASA + 0.02, matBranco);
+caixa(4.37, 6.13, 2.20, 2.28, Z_CASA - 0.17, Z_CASA + 0.02, matBranco);
+janelaX(1.40, 3.00, 1.10, 2.30, Z_CASA, 1);
+
+paredeX(X0, X1, 0, PE, Z_FUNDO, [
+  { x0: 2.30, x1: 3.90, y0: 1.10, y1: 2.30 },
+]);
+janelaX(2.30, 3.90, 1.10, 2.30, Z_FUNDO, -1);
+
+paredeZ(Z_FUNDO, Z_CASA, 0, PE, X0, [
+  { z0: 3.20, z1: 4.80, y0: 1.10, y1: 2.30 },
+]);
+janelaZ(3.20, 4.80, 1.10, 2.30, X0, -1);
+
+paredeZ(Z_FUNDO, Z_CASA, 0, PE, X1, [
+  { z0: 5.40, z1: 7.00, y0: 1.10, y1: 2.30 },
+]);
+janelaZ(5.40, 7.00, 1.10, 2.30, X1, 1);
+
+// -------------------------------------------------- pavimento superior
+const SAC_X0 = 0.0, SAC_X1 = 1.85;
+const SAC_Z0 = 10.30, SAC_Z1 = Z_SUP;
+
+// frente, do fim da sacada até a direita
+paredeX(SAC_X1, X1, Y1, Y2, Z_SUP, [
+  { x0: 4.30, x1: 5.90, y0: Y1 + 1.10, y1: Y1 + 2.40 },
+]);
+janelaX(4.30, 5.90, Y1 + 1.10, Y1 + 2.40, Z_SUP, 1);
+
+// parede de fundo da sacada, com a porta
+paredeX(SAC_X0, SAC_X1, Y1, Y2, SAC_Z0, [
+  { x0: 0.35, x1: 1.55, y0: Y1 + 0.02, y1: Y1 + 2.20 },
+]);
+caixa(0.35, 1.55, Y1 + 0.02, Y1 + 2.20, SAC_Z0 + 0.08, SAC_Z0 + 0.16, matPorta);
+caixa(0.27, 0.35, Y1 + 0.02, Y1 + 2.20, SAC_Z0, SAC_Z0 + 0.17, matBranco);
+caixa(1.55, 1.63, Y1 + 0.02, Y1 + 2.20, SAC_Z0, SAC_Z0 + 0.17, matBranco);
+caixa(0.27, 1.63, Y1 + 2.20, Y1 + 2.28, SAC_Z0, SAC_Z0 + 0.17, matBranco);
+
+// lateral esquerda
+paredeZ(Z_FUNDO, SAC_Z0, Y1, Y2, X0, [
+  { z0: 1.50, z1: 3.10, y0: Y1 + 1.10, y1: Y1 + 2.30 },
+  { z0: 6.40, z1: 7.60, y0: Y1 + 1.10, y1: Y1 + 2.30 },
+]);
+janelaZ(1.50, 3.10, Y1 + 1.10, Y1 + 2.30, X0, -1);
+janelaZ(6.40, 7.60, Y1 + 1.10, Y1 + 2.30, X0, -1);
+
+// fundo
+paredeX(X0, X1, Y1, Y2, Z_FUNDO, [
+  { x0: 2.30, x1: 3.90, y0: Y1 + 1.10, y1: Y1 + 2.40 },
+]);
+janelaX(2.30, 3.90, Y1 + 1.10, Y1 + 2.40, Z_FUNDO, -1);
+
+// lateral direita
+paredeZ(Z_FUNDO, Z_SUP, Y1, Y2, X1, [
+  { z0: 2.80, z1: 4.60, y0: Y1 + 1.10, y1: Y1 + 2.40 },
+  { z0: 6.60, z1: 8.20, y0: Y1 + 1.10, y1: Y1 + 2.30 },
+]);
+janelaZ(2.80, 4.60, Y1 + 1.10, Y1 + 2.40, X1, 1);
+janelaZ(6.60, 8.20, Y1 + 1.10, Y1 + 2.30, X1, 1);
+
+// ------------------------------------------------------------ deck da sacada
+caixa(SAC_X0 + 0.02, SAC_X1 - 0.02, Y1 + 0.01, Y1 + 0.06, SAC_Z0 + 0.02, SAC_Z1 - 0.02, matMadeira);
+for (let z = SAC_Z0 + 0.16; z < SAC_Z1; z += 0.22) {
+  caixa(SAC_X0 + 0.02, SAC_X1 - 0.02, Y1 + 0.06, Y1 + 0.072, z - 0.008, z + 0.008, matMetal);
+}
+
+// guarda-corpo
+const GR = 1.05, yB = Y1;
+caixa(SAC_X0, SAC_X0 + 0.06, yB + GR - 0.05, yB + GR, SAC_Z0, SAC_Z1, matGradil);
+caixa(SAC_X0, SAC_X1, yB + GR - 0.05, yB + GR, SAC_Z1 - 0.06, SAC_Z1, matGradil);
+for (let x = SAC_X0 + 0.15; x < SAC_X1; x += 0.30) {
+  caixa(x - 0.015, x + 0.015, yB, yB + GR, SAC_Z1 - 0.04, SAC_Z1 - 0.01, matGradil);
+}
+for (let z = SAC_Z0 + 0.20; z < SAC_Z1; z += 0.30) {
+  caixa(SAC_X0, SAC_X0 + 0.03, yB, yB + GR, z - 0.015, z + 0.015, matGradil);
+}
+
+// ------------------------------------------- cobertura inclinada da garagem
+const telhado = new THREE.Group();
+telhado.position.set(LARG / 2, Y1, Z_SUP);
+telhado.rotation.x = ANG_TELHADO;
+raiz.add(telhado);
+
+function pecaTelhado(x0, x1, y0, y1, z0, z1, mat) {
+  const ax = Math.min(x0, x1), bx = Math.max(x0, x1);
+  const ay = Math.min(y0, y1), by = Math.max(y0, y1);
+  const az = Math.min(z0, z1), bz = Math.max(z0, z1);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(bx - ax, by - ay, bz - az), mat);
+  m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  telhado.add(m);
+  return m;
+}
+
+// laje de cobertura do telhado, revestida de telha cerâmica
+pecaTelhado(-LARG / 2 - 0.22, LARG / 2 + 0.22, -0.18, 0, 0, COMP_TELHADO, matTelha);
+
+// beiral e calha na frente
+pecaTelhado(-LARG / 2 - 0.24, LARG / 2 + 0.24, -0.26, 0.06, COMP_TELHADO - 0.02, COMP_TELHADO + 0.16, matMadeira);
+pecaTelhado(-LARG / 2 - 0.20, LARG / 2 + 0.20, -0.20, -0.02, COMP_TELHADO + 0.16, COMP_TELHADO + 0.32, matMetal);
+
+// testeiros laterais (fechamento do beiral)
+pecaTelhado(-LARG / 2 - 0.22, -LARG / 2 - 0.16, -0.22, 0.04, 0, COMP_TELHADO, matMadeira);
+pecaTelhado(LARG / 2 + 0.16, LARG / 2 + 0.22, -0.22, 0.04, 0, COMP_TELHADO, matMadeira);
+
+// ------------------------------------------------------------- pilares
+const Y_PILAR = Y1 - QUEDA - 0.20;
+caixa(0.06, 0.32, 0, Y_PILAR, Z_FRENTE - 0.30, Z_FRENTE - 0.04, matBranco);
+caixa(X1 - 0.32, X1 - 0.06, 0, Y_PILAR, Z_FRENTE - 0.30, Z_FRENTE - 0.04, matBranco);
+// viga de borda sob o beiral
+caixa(X0 - 0.20, X1 + 0.20, Y_PILAR, Y_PILAR + 0.20, Z_FRENTE - 0.30, Z_FRENTE - 0.04, matBranco);
+
+// condutor de água pluvial no canto direito
+const tubo = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, Y_PILAR + 0.16, 10), matMetal);
+tubo.position.set(X1 - 0.10, (Y_PILAR + 0.16) / 2, Z_FRENTE - 0.24);
+tubo.castShadow = true;
+raiz.add(tubo);
+
+// -------------------------------------------------------------- platibanda
+const PL = 0.35;
+caixa(X0 - 0.15, X1 + 0.15, Y_PLAT, Y_PLAT + PL, Z_FUNDO - 0.15, Z_FUNDO - 0.03, matBranco);
+caixa(X0 - 0.15, X0 - 0.03, Y_PLAT, Y_PLAT + PL, Z_FUNDO - 0.15, Z_SUP + 0.03, matBranco);
+caixa(X1 + 0.03, X1 + 0.15, Y_PLAT, Y_PLAT + PL, Z_FUNDO - 0.15, Z_SUP + 0.03, matBranco);
+caixa(X0 - 0.15, X1 + 0.15, Y_PLAT, Y_PLAT + PL, Z_SUP - 0.03, Z_SUP + 0.15, matBranco);
+
+// -------------------------------------------------------- detalhes de fachada
+// tapete de boas-vindas, assentado sobre o piso sem furar a textura
+const tapete = new THREE.Mesh(new THREE.PlaneGeometry(1.34, 0.70), new THREE.MeshStandardMaterial({
+  map: texturaTapete(), roughness: 1.0,
+}));
+tapete.rotation.set(-Math.PI / 2, 0, 0);
+tapete.position.set(5.25, 0.055, Z_CASA + 0.52);
+tapete.receiveShadow = true;
+raiz.add(tapete);
+
+// vasos de planta
+const matVaso = new THREE.MeshStandardMaterial({ color: 0xc06a4a, roughness: 0.85 });
+const matPlanta = new THREE.MeshStandardMaterial({ color: 0x4e8a4a, roughness: 0.88 });
+const matPlantaClara = new THREE.MeshStandardMaterial({ color: 0x6ba85e, roughness: 0.85 });
+
+function vaso(cx, cz, escala = 1) {
+  const r = 0.19 * escala;
+  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.12, r, 0.38 * escala, 14), matVaso);
+  corpo.position.set(cx, 0.19 * escala, cz);
+  corpo.castShadow = true;
+  raiz.add(corpo);
+  const alturas = [0.55, 0.78, 0.66, 0.86, 0.48];
+  alturas.forEach((h, i) => {
+    const a = (i / alturas.length) * Math.PI * 2;
+    const rr = r * 0.55;
+    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.20 * escala, 0), i % 2 ? matPlanta : matPlantaClara);
+    f.position.set(cx + Math.cos(a) * rr, 0.38 * escala + h * escala * 0.55, cz + Math.sin(a) * rr);
+    f.castShadow = true;
+    raiz.add(f);
+  });
+  const topo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24 * escala, 0), matPlanta);
+  topo.position.set(cx, 0.38 * escala + 0.55 * escala, cz);
+  topo.castShadow = true;
+  raiz.add(topo);
+}
+
+vaso(4.22, Z_CASA + 0.28, 1.05);
+vaso(6.28, Z_CASA + 0.28, 0.90);
+
+// cerca-viva discreta rente à fachada, dos dois lados da garagem
+const matMoita = new THREE.MeshStandardMaterial({ color: 0x5b8451, roughness: 0.95 });
+for (const xc of [-1.05, X1 + 1.05]) {
+  for (let z = Z_CASA + 0.65; z < Z_FRENTE - 0.75; z += 0.46) {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 0), matMoita);
+    m.position.set(xc, 0.16, z);
+    m.scale.set(1.05, 0.95, 1);
+    m.castShadow = true;
+    raiz.add(m);
+  }
+}
+
+// ------------------------------------------------------------------- carro
+function carro(cx, cz, corCarro) {
+  const C = 4.25, L = 1.76;
+  const y0 = 0.30, alt = 0.62;
+
+  const matCorpo = new THREE.MeshStandardMaterial({ color: corCarro, roughness: 0.22, metalness: 0.5 });
+  const matVidroCarro = new THREE.MeshStandardMaterial({ color: 0x2b3a44, roughness: 0.1, metalness: 0.7 });
+  const matPneu = new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.95 });
+  const matAro = new THREE.MeshStandardMaterial({ color: 0xd2d8dd, roughness: 0.25, metalness: 0.9 });
+  const matFarol = new THREE.MeshBasicMaterial({ color: 0xfffbe8 });
+  const matLanterna = new THREE.MeshBasicMaterial({ color: 0xd42a35 });
+  const matPlaca = new THREE.MeshStandardMaterial({ color: 0xe8e8e2, roughness: 0.5 });
+
+  const zF = cz + C / 2, zT = cz - C / 2;
+
+  caixa(cx - L / 2, cx + L / 2, y0, y0 + alt, zT, zF, matCorpo);
+  caixa(cx - L / 2 + 0.02, cx + L / 2 - 0.02, y0 + alt, y0 + alt + 0.09, zF - 1.20, zF - 0.08, matCorpo);
+
+  const zc0 = zT + 1.00, zc1 = zF - 1.25;
+  caixa(cx - L / 2 + 0.06, cx + L / 2 - 0.06, y0 + alt, y0 + alt + 0.56, zc0, zc1, matCorpo);
+  caixa(cx - L / 2 + 0.01, cx + L / 2 - 0.01, y0 + alt + 0.14, y0 + alt + 0.50, zc0 - 0.015, zc1 + 0.015, matVidroCarro);
+
+  caixa(cx - L / 2, cx + L / 2, y0 - 0.10, y0 + 0.01, zT, zF, matPneu);
+
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const px = cx + sx * (L / 2 - 0.04);
+      const pz = cz + sz * (C / 2 - 0.95);
+      const roda = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.21, 22), matPneu);
+      roda.rotation.z = Math.PI / 2;
+      roda.position.set(px, 0.33, pz);
+      roda.castShadow = true;
+      raiz.add(roda);
+
+      const aro = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.23, 14), matAro);
+      aro.rotation.z = Math.PI / 2;
+      aro.position.copy(roda.position);
+      raiz.add(aro);
+    }
+  }
+
+  for (const sx of [-1, 1]) {
+    // faróis
+    caixa(cx + sx * (L / 2 - 0.36), cx + sx * (L / 2 - 0.08), y0 + 0.26, y0 + 0.46, zF - 0.04, zF + 0.10, matFarol);
+    // lanternas
+    caixa(cx + sx * (L / 2 - 0.34), cx + sx * (L / 2 - 0.11), y0 + 0.34, y0 + 0.50, zT - 0.05, zT + 0.03, matLanterna);
+  }
+
+  // retrovisores, presos na coluna A, longe dos faróis
+  for (const sx of [-1, 1]) {
+    caixa(cx + sx * (L / 2 - 0.03), cx + sx * (L / 2 + 0.09), y0 + alt + 0.20, y0 + alt + 0.33, zc1 - 0.20, zc1 - 0.09, matCorpo);
+  }
+
+  // placa
+  caixa(cx - 0.22, cx + 0.22, y0 + 0.10, y0 + 0.24, zF - 0.05, zF + 0.02, matPlaca);
+}
+
+carro(2.55, 12.30, 0x2f6f9e);
+
+// ------------------------------------------------------------------ luzes
+cena.add(new THREE.HemisphereLight(0xffffff, 0xc8d2d8, 0.95));
+
+const sol = new THREE.DirectionalLight(0xfff3e2, 2.3);
+sol.position.set(-16, 24, 30);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 110 });
+sol.shadow.bias = -0.0007;
+sol.shadow.normalBias = 0.025;
+cena.add(sol);
+
+const preenche = new THREE.DirectionalLight(0xdde9f4, 0.55);
+preenche.position.set(20, 10, -18);
+cena.add(preenche);
+
+// ------------------------------------------------------------------ câmera
+const alvo = new THREE.Vector3(LARG / 2, 3.0, PROF_TOTAL * 0.46);
+
+function posicionar(azimute, elevacao, dist) {
+  const a = (azimute * Math.PI) / 180;
+  const e = (elevacao * Math.PI) / 180;
+  camera.position.set(
+    alvo.x + dist * Math.cos(e) * Math.sin(a),
+    alvo.y + dist * Math.sin(e),
+    alvo.z + dist * Math.cos(e) * Math.cos(a)
+  );
+  camera.lookAt(alvo);
+  camera.updateProjectionMatrix();
+}
+
+const params = new URLSearchParams(location.search);
+posicionar(
+  parseFloat(params.get('az') ?? '38'),
+  parseFloat(params.get('el') ?? '18'),
+  parseFloat(params.get('d') ?? '42')
+);
+
+renderizador.render(cena, camera);
+</script>
+</body>
+</html>

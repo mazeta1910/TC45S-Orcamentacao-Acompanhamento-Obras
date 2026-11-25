@@ -1,0 +1,231 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100vh}
+body{font-family:"Segoe UI",Arial,sans-serif;background:#fff;color:#1d2733;font-size:14px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.palco{display:flex;align-items:center;justify-content:center;gap:22px}
+.passo{display:flex;flex-direction:column;align-items:center;gap:8px}
+.passo h4{font-size:19px;color:#33404c;display:flex;align-items:center;gap:9px}
+.passo h4 span{width:30px;height:30px;border-radius:50%;background:#17594a;color:#fff;display:grid;place-items:center;font-size:17px;line-height:1;padding-bottom:3px;box-sizing:border-box}
+.flecha{color:#8a95a1} .flecha .ic{width:34px;height:34px;stroke-width:1.6}
+.fone{width:340px;height:700px;border:9px solid #1d2733;border-radius:34px;background:#eef1f4;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 4px;font-size:12px;background:#fff}
+.sbi{display:flex;gap:3px;align-items:flex-end} .sbi i{width:3px;background:#1d2733;border-radius:1px}
+.sbi i:nth-child(1){height:5px} .sbi i:nth-child(2){height:8px} .sbi i:nth-child(3){height:11px}
+.sbi em{width:20px;height:10px;border:1.5px solid #1d2733;border-radius:3px;margin-left:5px;background:linear-gradient(90deg,#1d2733 70%,transparent 70%)}
+.top{display:flex;align-items:center;gap:10px;background:#fff;padding:8px 14px 10px;border-bottom:1px solid #d8dee5}
+.top b{display:block;font-size:15px} .top small{font-size:12px;color:#66727f}
+.marca{width:32px;height:32px;border-radius:8px;background:#17594a;color:#fff;display:grid;place-items:center}
+.marca .ic{width:19px;height:19px}
+.av{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#c9861a;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.vt{width:22px;height:22px;color:#17594a;cursor:pointer;display:grid;place-items:center}
+.cont{flex:1;padding:12px 14px;overflow:auto}
+h2{font-size:17px} .sub{font-size:12.5px;color:#66727f;margin:2px 0 4px}
+.gp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#66727f;text-transform:uppercase;letter-spacing:.04em;margin:7px 2px 4px}
+.gp .ic{width:14px;height:14px}
+.et{background:#fff;border:1px solid #d8dee5;border-radius:10px;padding:6px 11px;margin-bottom:5px}
+.et[role=button]{cursor:pointer} .et[role=button]:active{transform:scale(.99)}
+.et.sel{border:2px solid #17594a;box-shadow:0 2px 8px rgba(23,89,74,.15)}
+.et-t{display:flex;align-items:center;gap:6px} .et-t b{font-size:14.5px}
+.pct{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.chev{width:15px;height:15px;color:#8a95a1}
+.bar{height:7px;background:#e6eaee;border-radius:4px;margin:5px 0 2px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#17794f;border-radius:4px}
+.et small{font-size:11.5px;color:#66727f}
+.concl{display:flex;align-items:center;gap:6px;font-size:13px;color:#17794f;font-weight:600;padding:6px 4px}
+.concl .ic{width:16px;height:16px} .concl .chev{margin-left:auto}
+nav{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;grid-auto-flow:column;justify-items:center;row-gap:2px;background:#fff;border-top:1px solid #d8dee5;padding:7px 8px 12px;font-size:11px;color:#66727f}
+nav .ic{width:19px;height:19px} nav .at{color:#17594a;font-weight:700}
+.ni{position:relative;display:grid;cursor:pointer} .ni.on{color:#17594a}
+nav span[data-ir]{cursor:pointer}
+.bdg{position:absolute;top:-5px;right:-9px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:#b3261e;color:#fff;font-size:9.5px;font-style:normal;font-weight:700;display:grid;place-items:center}
+.rej{color:#b3261e;font-weight:600}
+.foto{display:flex;align-items:center;gap:7px;margin:2px 2px 0}
+.th{width:44px;height:44px;border-radius:8px;flex:none;position:relative;background:repeating-linear-gradient(0deg,#b5654a 0 7px,#e9dfd6 7px 9px),#b5654a;border:1px solid #9a5640}
+.th .x{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:#1d2733;color:#fff;display:grid;place-items:center}
+.th .x .ic{width:11px;height:11px;stroke-width:3}
+.th.add{background:#fff;border:1.5px dashed #8a95a1;color:#4f5b67;display:grid;place-items:center}
+.th.add .ic{width:20px;height:20px}
+.ft b{display:block;font-size:13px} .ft small{font-size:11.5px;color:#66727f}
+.aguarda{display:flex;align-items:center;gap:5px;color:#9a5b00!important} .aguarda .ic{width:13px;height:13px;flex:none}
+.filtros{display:flex;gap:6px;margin-bottom:9px}
+.filtros span{font-size:12px;border:1px solid #d8dee5;background:#fff;border-radius:12px;padding:3px 10px;color:#4f5b67;font-weight:600;cursor:pointer}
+.filtros span.on{background:#17594a;border-color:#17594a;color:#fff}
+.rg{background:#fff;border:1px solid #d8dee5;border-left:4px solid #17794f;border-radius:9px;padding:7px 10px;margin-bottom:6px}
+.rg.pend{border-left-color:#c9861a} .rg.rej{border-left-color:#b3261e}
+.rg-t{display:flex;align-items:baseline;gap:6px} .rg-t b{font-size:13.5px}
+.q{margin-left:auto;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
+.rg small{font-size:11.5px;color:#66727f}
+.st{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#17794f;margin-top:3px}
+.st .ic{width:14px;height:14px} .st .fi{margin-left:auto;color:#66727f}
+.rg.pend .st{color:#9a5b00} .rg.rej .st{color:#b3261e}
+.mot{font-size:12px;color:#33404c;background:#fbeceb;border-radius:6px;padding:5px 8px;margin-top:5px;line-height:1.35}
+.corr{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:2px;color:#17594a;font-weight:700;font-size:12px;cursor:pointer}
+.corr .ic{width:13px;height:13px}
+.obs{font-size:11.5px;color:#66727f;margin:6px 2px 0;display:flex;gap:5px}
+.rot{font-size:12px;font-weight:700;color:#66727f;text-transform:uppercase;letter-spacing:.04em;margin:4px 2px 5px}
+.itens{display:flex;gap:6px;margin-bottom:9px}
+.it{flex:1;background:#fff;border:1px solid #d8dee5;border-radius:9px;padding:6px 9px;cursor:pointer}
+.it b{display:block;font-size:13px} .it small{font-size:12px;color:#66727f}
+.it.sel{border:2px solid #17594a;background:#f0f8f3}
+.acum{display:flex;justify-content:space-between;align-items:baseline;background:#fff;border-radius:9px;padding:8px 11px;margin-bottom:10px;border:1px solid #d8dee5}
+.acum span{font-size:13px;color:#4f5b67} .acum b{font-size:15px} .acum small{font-weight:400;color:#66727f;font-size:12px}
+.qtd{display:flex;align-items:center;justify-content:space-between;background:#fff;border:2px solid #17594a;border-radius:12px;padding:8px 10px}
+.stp{width:40px;height:40px;border-radius:50%;background:#e3f3ea;color:#17594a;display:grid;place-items:center;cursor:pointer}
+.stp .ic{width:20px;height:20px;stroke-width:2.6}
+.val{text-align:center} .val b{font-size:34px;font-variant-numeric:tabular-nums;line-height:1} .val small{display:block;font-size:13px;color:#66727f}
+.rapidos{display:flex;gap:6px;margin:8px 0 6px}
+.rapidos span{flex:1;text-align:center;border:1px solid #d8dee5;background:#fff;border-radius:8px;padding:5px 0;font-weight:600;font-size:13px;color:#33404c;cursor:pointer}
+.rapidos span.on{background:#17594a;border-color:#17594a;color:#fff}
+.lim,.data{display:flex;align-items:center;gap:6px;font-size:12px;color:#66727f;margin:3px 2px}
+.lim .ic,.data .ic{width:14px;height:14px}
+.data{color:#33404c;font-size:13px;margin:8px 2px} .alt{margin-left:auto;color:#17594a;font-weight:600;font-size:12.5px}
+.res{background:#fff;border:1px solid #d8dee5;border-radius:10px;padding:9px 11px;margin:6px 0 12px}
+.res-t{display:flex;justify-content:space-between;align-items:baseline} .res-t span{font-size:13px;color:#4f5b67}
+.res-t b{font-size:16px;color:#17594a}
+.bar.g{height:9px} .bar .ant{background:#17794f} .bar .hoje{background:#7cc59f;border-radius:0 4px 4px 0}
+.res small{font-size:11.5px;color:#66727f}
+.acoes{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.cancel{font-size:13.5px;color:#4f5b67;padding:9px 12px;cursor:pointer}
+.conf{display:flex;align-items:center;gap:6px;background:#17594a;color:#fff;font-weight:600;border-radius:9px;padding:10px 16px;font-size:14px;cursor:pointer}
+.conf .ic{width:17px;height:17px;stroke-width:2.6}
+.dica{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2733;color:#fff;font-size:13px;padding:8px 14px;border-radius:20px;opacity:.9;pointer-events:none;z-index:5}
+.titulo-demo{font-size:15px;color:#66727f;margin-bottom:4px;text-align:center;width:100%}
+body:not(.export) .flecha,body:not(.export) .passo h4{display:none}
+body:not(.export) .passo{display:none}
+body:not(.export) .passo.ativa{display:flex}
+body:not(.export) .palco{flex-direction:column;gap:8px}
+body.export .dica,body.export .titulo-demo{display:none}
+</style></head><body>
+<p class="titulo-demo">Apontamento · canteiro · clique para navegar</p>
+<div class="palco" id="palco">
+  <div class="passo ativa" data-passo="a"><h4><span>a</span>Escolha da etapa</h4><div class="fone" data-tela="a"><div class="sb"><b>9:41</b><span class="sbi"><i></i><i></i><i></i><em></em></span></div>
+<div class="top"><div class="marca"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></div><div><b>Sobrado Residencial</b><small>Olá, Carlos · mestre de obras</small></div><div class="av">CS</div></div>
+<div class="cont"><h2>Etapas da obra</h2><p class="sub">Toque na etapa para registrar o que foi executado.</p><div class="gp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Obra geral</div><div class="et" role="button"><div class="et-t"><b>Instalações elétricas</b><span class="pct">36%</span><svg class="ic chev" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+<div class="bar"><i style="width:36%"></i></div><small>último registro 28/10</small></div><div class="et" role="button"><div class="et-t"><b>Instalações hidrossanitárias</b><span class="pct">44%</span><svg class="ic chev" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+<div class="bar"><i style="width:44%"></i></div><small>último registro 30/10 · <span class="rej">1 rejeitado</span></small></div><div class="gp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Térreo</div><div class="et sel" role="button" data-ir="b"><div class="et-t"><b>Alvenaria</b><span class="pct">51%</span><svg class="ic chev" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+<div class="bar"><i style="width:51%"></i></div><small>último registro 28/10</small></div><div class="et" role="button"><div class="et-t"><b>Revestimentos</b><span class="pct">0%</span><svg class="ic chev" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+<div class="bar"><i style="width:0%"></i></div><small>sem registros</small></div><div class="gp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>1º pavimento</div><div class="et" role="button"><div class="et-t"><b>Superestrutura</b><span class="pct">94%</span><svg class="ic chev" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+<div class="bar"><i style="width:94%"></i></div><small>último registro 29/10</small></div><div class="et" role="button"><div class="et-t"><b>Alvenaria</b><span class="pct">22%</span><svg class="ic chev" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+<div class="bar"><i style="width:22%"></i></div><small>último registro 30/10</small></div><div class="gp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Cobertura</div><div class="et" role="button"><div class="et-t"><b>Cobertura</b><span class="pct">0%</span><svg class="ic chev" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+<div class="bar"><i style="width:0%"></i></div><small>sem registros</small></div><div class="concl"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>3 etapas concluídas<svg class="ic chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></div></div>
+<nav><span class="ni on" role="button" data-ir="a"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class=at data-ir="a">Etapas</span><span class="ni" role="button" data-ir="c"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><em class="bdg">1</em></span><span data-ir="c">Meus registros</span><span class="ni" role="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Perfil</span></nav></div></div>
+  <div class="flecha"><svg class="ic" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+  <div class="passo" data-passo="b"><h4><span>b</span>Registro da quantidade e da foto</h4><div class="fone" data-tela="b"><div class="sb"><b>9:41</b><span class="sbi"><i></i><i></i><i></i><em></em></span></div>
+<div class="top"><span class="vt" role="button" data-ir="a"><svg class="ic vt" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span><div><b>Alvenaria</b><small>Térreo · Sobrado Residencial</small></div></div>
+<div class="cont">
+  <div class="rot">Item</div>
+  <div class="itens"><div class="it sel" role="button" data-item="0"><b>Alvenaria de vedação</b><small>120,00 m²</small></div>
+    <div class="it" role="button" data-item="1"><b>Vergas e contravergas</b><small>18,40 m</small></div></div>
+  <div class="acum"><span>Acumulado até hoje</span><b><span id="acum-val">61,20</span> <span id="acum-un">m²</span> <small>de <span id="total-val">120,00</span> <span id="total-un">m²</span></small></b></div>
+  <div class="rot">Quantidade executada hoje</div>
+  <div class="qtd"><span class="stp" role="button" data-delta="-1"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><div class="val"><b id="qtd-val">42,00</b><small id="qtd-un">m²</small></div><span class="stp" role="button" data-delta="1"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+  <div class="rapidos"><span role="button" data-add="1">+1</span><span role="button" data-add="5">+5</span><span class="on" role="button" data-add="10">+10</span><span role="button" data-add="20">+20</span></div>
+  <div class="lim"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Máximo para este item: <span id="max-val">58,80</span> <span id="max-un">m²</span> (restante)</div>
+  <div class="data"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>31/10/2026 · hoje<span class="alt">alterar</span></div>
+  <div class="foto"><span class="th"><i class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></i></span><span class="th add"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+    <div class="ft"><b>Foto do serviço</b><small>opcional · ajuda o engenheiro a conferir</small></div></div>
+  <div class="res"><div class="res-t"><span>Novo acumulado</span><b><span id="novo-val">103,20</span> <span id="novo-un">m²</span> · <span id="novo-pct">86</span>%</b></div>
+    <div class="bar g"><i class="ant" id="bar-ant" style="width:51.0%"></i><i class="hoje" id="bar-hoje" style="left:51.0%;width:35.0%"></i></div>
+    <small class="aguarda"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>calculado pelo sistema; vale após a aprovação do engenheiro</small></div>
+  <div class="acoes"><span class="cancel" role="button" data-ir="a">Cancelar</span><span class="conf" role="button" data-ir="c"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Registrar</span></div>
+</div></div></div>
+  <div class="flecha"><svg class="ic" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></div>
+  <div class="passo" data-passo="c"><h4><span>c</span>Situação dos registros</h4><div class="fone" data-tela="c"><div class="sb"><b>9:41</b><span class="sbi"><i></i><i></i><i></i><em></em></span></div>
+<div class="top"><div class="marca"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></div><div><b>Meus registros</b><small>Sobrado Residencial</small></div></div>
+<div class="cont">
+  <div class="filtros"><span class="on" role="button" data-filtro="todos">Todos</span><span role="button" data-filtro="pend">Pendentes · 1</span><span role="button" data-filtro="rej">Rejeitados · 1</span></div>
+  <div class="rg pend"><div class="rg-t"><b id="pend-item">Alvenaria de vedação</b><span class="q" id="pend-qtd">42,00 m²</span></div>
+<small>Alvenaria · Térreo · hoje, 10:42</small><div class="st"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aguardando aprovação<svg class="ic fi" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-8 8"/></svg></div></div><div class="rg rej"><div class="rg-t"><b>Tubulação de água fria</b><span class="q">12,00 m</span></div>
+<small>Hidrossanitárias · Obra geral · 30/10</small><div class="st"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>Rejeitado</div><div class="mot"><b>Motivo:</b> Trecho do banheiro ainda não executado; confira e corrija a quantidade.<div class="corr"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Corrigir</div></div></div><div class="rg ok"><div class="rg-t"><b>Alvenaria de vedação</b><span class="q">26,40 m²</span></div>
+<small>Alvenaria · 1º pavimento · 30/10</small><div class="st"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Aprovado por M. Santos<svg class="ic fi" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-8 8"/></svg></div></div><div class="rg ok"><div class="rg-t"><b>Concreto de lajes</b><span class="q">4,50 m³</span></div>
+<small>Superestrutura · 1º pav. · 29/10</small><div class="st"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Aprovado por M. Santos</div></div><div class="rg ok"><div class="rg-t"><b>Alvenaria de vedação</b><span class="q">18,00 m²</span></div>
+<small>Alvenaria · Térreo · 28/10</small><div class="st"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Aprovado por M. Santos<svg class="ic fi" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-8 8"/></svg></div></div>
+  <p class="obs">Só os registros aprovados entram no acumulado das etapas.</p>
+</div>
+<nav><span class="ni" role="button" data-ir="a"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span data-ir="a">Etapas</span><span class="ni on" role="button" data-ir="c"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><em class="bdg">1</em></span><span class=at data-ir="c">Meus registros</span><span class="ni" role="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Perfil</span></nav></div></div>
+</div>
+<div class="dica">Toque em Alvenaria → ajuste a quantidade → Registrar</div>
+
+<script>
+(function(){
+  const exportar = new URLSearchParams(location.search).has('export');
+  if (exportar) { document.body.classList.add('export'); return; }
+
+  const palco = document.getElementById('palco');
+  const passos = [...palco.querySelectorAll('.passo')];
+  function ir(id){
+    passos.forEach(p => p.classList.toggle('ativa', p.dataset.passo === id));
+  }
+  ir('a');
+
+  palco.addEventListener('click', e => {
+    const alvo = e.target.closest('[data-ir]');
+    if (alvo && alvo.dataset.ir) {
+      if (alvo.classList.contains('conf') || alvo.closest('.conf')) {
+        const q = document.getElementById('pend-qtd');
+        if (q) q.textContent = fmt(estado.qtd) + ' ' + estado.un;
+        const nome = document.getElementById('pend-item');
+        const sel = document.querySelector('.it.sel b');
+        if (nome && sel) nome.textContent = sel.textContent;
+      }
+      ir(alvo.dataset.ir);
+      return;
+    }
+
+    const filtro = e.target.closest('[data-filtro]');
+    if (filtro) {
+      palco.querySelectorAll('.filtros span').forEach(s => s.classList.toggle('on', s === filtro));
+      const f = filtro.dataset.filtro;
+      palco.querySelectorAll('.rg').forEach(rg => {
+        rg.style.display = (f === 'todos' || rg.classList.contains(f)) ? '' : 'none';
+      });
+      return;
+    }
+
+    const item = e.target.closest('[data-item]');
+    if (item) {
+      palco.querySelectorAll('.it').forEach(i => i.classList.toggle('sel', i === item));
+      const itens = [
+        {acum:61.2, total:120, un:'m²', qtd:42},
+        {acum:6.4, total:18.4, un:'m', qtd:2}
+      ];
+      const d = itens[+item.dataset.item];
+      estado.acum = d.acum; estado.total = d.total; estado.un = d.un; estado.qtd = d.qtd;
+      pintar();
+      return;
+    }
+
+    const delta = e.target.closest('[data-delta]');
+    if (delta) { ajustar(+delta.dataset.delta); return; }
+    const add = e.target.closest('[data-add]');
+    if (add) {
+      palco.querySelectorAll('.rapidos span').forEach(s => s.classList.toggle('on', s === add));
+      ajustar(+add.dataset.add);
+    }
+  });
+
+  const estado = {acum:61.2, total:120, un:'m²', qtd:42};
+  const fmt = v => v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  function pintar(){
+    const max = Math.max(0, estado.total - estado.acum);
+    estado.qtd = Math.max(0, Math.min(estado.qtd, max));
+    const novo = estado.acum + estado.qtd;
+    const pctAnt = estado.total ? estado.acum/estado.total*100 : 0;
+    const pctNovo = estado.total ? novo/estado.total*100 : 0;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('acum-val', fmt(estado.acum)); set('total-val', fmt(estado.total));
+    set('acum-un', estado.un); set('total-un', estado.un); set('qtd-un', estado.un);
+    set('max-un', estado.un); set('novo-un', estado.un);
+    set('qtd-val', fmt(estado.qtd)); set('max-val', fmt(max));
+    set('novo-val', fmt(novo)); set('novo-pct', pctNovo.toFixed(0));
+    const ba = document.getElementById('bar-ant');
+    const bh = document.getElementById('bar-hoje');
+    if (ba) ba.style.width = pctAnt.toFixed(1) + '%';
+    if (bh) { bh.style.left = pctAnt.toFixed(1) + '%'; bh.style.width = Math.max(0, pctNovo-pctAnt).toFixed(1) + '%'; }
+  }
+  function ajustar(n){ estado.qtd += n; pintar(); }
+})();
+</script>
+
+</body></html>
